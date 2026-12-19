@@ -15,7 +15,7 @@ CSE251 Software Engineering — team project (bonus: full implementation).
 | Member 5 | Ziad Khaled | S5 Auction Outcome | Auction result, My bids, Audit log |
 | Member 6 | Yousef Galal | S6 Admin Dashboard | Listings, add / edit vehicle, publish / hide, demo reset |
 
-**Live website:** _add the Render link here_ · **UI prototype (Figma):** _add the link here_ · **Demo video:** _add the link here_
+**Live website:** _add the Render link here_ · **UI prototype (clickable):** [open the prototype](https://haneen-hasan12.github.io/mazroof-cars/prototype/) ([source](docs/prototype/index.html)) · **Demo video:** _add the link here_
 
 ## Technologies
 
@@ -85,5 +85,12 @@ public/                       the pages (frontend)
 
 ## Branches
 
-`main` holds the full project. Every member has a branch with the commits of their own service:
-`member1-haneen`, `member2-habiba`, `member3-jana`, `member4-jessica`, `member5-ziad`, `member6-yousef`.
+`main` holds the full project. The other branches hold the documentation of the services:
+
+| Branch | Service |
+|---|---|
+| `member1-haneen` | [S1 Vehicle Catalog](src/services/vehicle-catalog) and [S6 Admin Dashboard](src/services/admin-dashboard) |
+| `member2-habiba` | [S2 User Access](src/services/user-access) |
+| `member3-jana` | [S3 Bid Registry](src/services/bid-registry) |
+| `member4-jessica` | [S4 Auction Lifecycle](src/services/auction-lifecycle) |
+| `member5-ziad` | [S5 Auction Outcome](src/services/auction-outcome) |
