@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mazroof Cars prototype</title>
+<meta name="claude:search" content="Clickable UI prototype of Mazroof Cars, an Arabic sealed-bid auction website for damaged cars. Every guest, bidder and admin page is designed and linked, with sample data and no server. Pick a screen from the bottom bar or click through like the real site. Also called a mock-up, wireframe or click-through demo.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Mazroof Cars - Arabic, right to left, mobile first (FR21) */
+:root {
+  --ink: #14213d; --muted: #5c6b82; --line: #e3e8f0; --bg: #f5f7fb; --card: #fff;
+  --brand: #e8590c; --brand-dark: #c2410c; --navy: #14213d; --ok: #0f7b4f; --ok-bg: #e7f6ee;
+  --err: #b42318; --err-bg: #fdecea; --warn-bg: #fff4e0; --radius: 14px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; min-width: 320px; }
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+.container { width: min(1180px, 100% - 32px); margin-inline: auto; }
+
+/* header (same on every page, FR21.3) */
+.site-header { background: var(--navy); color: #fff; position: sticky; top: 0; z-index: 20; }
+.site-header .container { display: flex; align-items: center; gap: 12px; min-height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 700; font-size: 1.2rem; }
+.brand-mark { width: 36px; height: 36px; border-radius: 10px; background: var(--brand); display: grid; place-items: center; font-size: 1.1rem; }
+.brand small { display: block; font-weight: 400; font-size: .72rem; opacity: .75; margin-top: -4px; }
+.nav { margin-inline-start: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.nav a, .nav button { color: #fff; text-decoration: none; font: inherit; font-size: .92rem; background: transparent; border: 1px solid rgba(255,255,255,.25); border-radius: 10px; padding: 8px 12px; min-height: 44px; cursor: pointer; display: inline-flex; align-items: center; }
+.nav .phone { border: 0; opacity: .9; direction: ltr; }
+.nav .cta { background: var(--brand); border-color: var(--brand); font-weight: 600; }
+
+/* buttons and fields (touch targets >= 44px, FR21.7) */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 18px; border-radius: 12px; border: 1px solid transparent;
+  font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; background: var(--brand); color: #fff; }
+.btn:hover { background: var(--brand-dark); }
+.btn.secondary { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn.secondary:hover { background: #f0f3f8; }
+.btn.danger { background: #fff; color: var(--err); border-color: #f3c0bb; }
+.btn.small { min-height: 40px; padding: 6px 12px; font-size: .88rem; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn.block { width: 100%; }
+label { display: block; font-weight: 600; font-size: .92rem; margin-bottom: 6px; }
+input, select, textarea { width: 100%; font: inherit; min-height: 48px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); }
+textarea { min-height: 96px; }
+input:focus, select:focus, textarea:focus { outline: 2px solid #ffd2b5; border-color: var(--brand); }
+.field { margin-bottom: 14px; }
+.hint { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+.ltr { direction: ltr; text-align: right; }
+
+/* messages (FR21.8-21.11) */
+.msg { border-radius: 12px; padding: 12px 14px; margin: 12px 0; font-weight: 500; }
+.msg.error { background: var(--err-bg); color: var(--err); }
+.msg.ok { background: var(--ok-bg); color: var(--ok); }
+.msg.info { background: var(--warn-bg); color: #8a4b00; }
+.empty { text-align: center; color: var(--muted); padding: 40px 16px; background: #fff; border: 1px dashed var(--line); border-radius: var(--radius); }
+.empty .big { font-size: 2.4rem; }
+
+/* home */
+.hero { background: linear-gradient(135deg, #14213d 0%, #23365f 100%); color: #fff; padding: 28px 0 70px; }
+.hero h1 { margin: 0 0 6px; font-size: 1.6rem; }
+.hero p { margin: 0; opacity: .85; }
+.search-panel { background: #fff; border-radius: var(--radius); box-shadow: 0 8px 30px rgba(20,33,61,.12); padding: 16px; margin-top: -50px; position: relative; }
+.search-row { display: flex; gap: 10px; }
+.search-row input { flex: 1; }
+.filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.filters-actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.result-bar { display: flex; justify-content: space-between; align-items: center; margin: 20px 0 10px; color: var(--muted); }
+.cards { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 40px; }   /* one column on phones, FR21.6 */
+.card { background: var(--card); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); text-decoration: none; display: flex; flex-direction: column; transition: transform .15s, box-shadow .15s; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(20,33,61,.1); }
+.card .photo { position: relative; aspect-ratio: 16 / 10; background: #e9edf4; }
+.card .photo img { width: 100%; height: 100%; object-fit: cover; }
+.card .body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card h3 { margin: 0; font-size: 1.1rem; }
+.meta { color: var(--muted); font-size: .9rem; display: flex; gap: 12px; flex-wrap: wrap; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag { font-size: .78rem; padding: 3px 10px; border-radius: 999px; background: #eef2f8; color: var(--ink); font-weight: 600; }
+.tag.damage { background: #fff0e6; color: var(--brand-dark); }
+.tag.run { background: var(--ok-bg); color: var(--ok); }
+.tag.norun { background: #f1f1f4; color: #555; }
+.badge { position: absolute; top: 10px; inset-inline-start: 10px; padding: 4px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: var(--ok); color: #fff; }
+.badge.ended { background: #3d4657; }
+.badge.scheduled { background: #8a5a00; }
+.badge.draft { background: #6b7280; }
+.countdown { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--brand-dark); }
+.countdown.ended { color: #3d4657; }
+.card .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 10px; font-size: .9rem; }
+
+/* details */
+.page { padding: 20px 0 48px; }
+.back { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); text-decoration: none; margin-bottom: 12px; min-height: 44px; }
+.details { display: grid; gap: 20px; }
+.gallery .main { border-radius: var(--radius); overflow: hidden; background: #e9edf4; aspect-ratio: 16 / 10; }
+.gallery .main img { width: 100%; height: 100%; object-fit: cover; }
+.thumbs { display: flex; gap: 8px; margin-top: 8px; overflow-x: auto; }
+.thumbs button { border: 2px solid transparent; border-radius: 10px; padding: 0; background: none; cursor: pointer; width: 88px; min-width: 88px; aspect-ratio: 16/10; overflow: hidden; }
+.thumbs button.active { border-color: var(--brand); }
+.thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.panel h2 { margin: 0 0 12px; font-size: 1.1rem; }
+.specs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.spec { background: var(--bg); border-radius: 10px; padding: 10px; }
+.spec span { display: block; color: var(--muted); font-size: .8rem; }
+.spec b { font-size: 1rem; }
+.auction-box .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.auction-box .row:last-of-type { border: 0; }
+.big-count { font-size: 1.6rem; }
+.result { text-align: center; padding: 18px; border-radius: 12px; }
+.result.won { background: var(--ok-bg); color: var(--ok); }
+.result.ended { background: #eef1f6; color: #3d4657; }
+.result .amount { font-size: 1.5rem; font-weight: 700; }
+
+/* auth */
+.auth { max-width: 420px; margin: 32px auto; }
+.demo-code { background: var(--warn-bg); border: 1px dashed #f0b35a; border-radius: 12px; padding: 12px; text-align: center; margin: 12px 0; }
+.demo-code b { font-size: 1.6rem; letter-spacing: 6px; direction: ltr; display: inline-block; }
+.demo-accounts { font-size: .85rem; color: var(--muted); }
+
+/* tables (admin + my bids) */
+.table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
+table { width: 100%; border-collapse: collapse; min-width: 640px; }
+th, td { text-align: right; padding: 12px; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: .92rem; }
+th { background: #f0f3f8; font-weight: 700; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+.mini { width: 72px; height: 46px; object-fit: cover; border-radius: 8px; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.status { font-weight: 700; font-size: .82rem; padding: 3px 10px; border-radius: 999px; display: inline-block; background: #eef2f8; }
+.status.open { background: var(--ok-bg); color: var(--ok); }
+.status.won { background: var(--ok-bg); color: var(--ok); }
+.status.ended, .status.not_won { background: #eef1f6; color: #3d4657; }
+.status.scheduled { background: var(--warn-bg); color: #8a4b00; }
+.status.draft { background: #f1f1f4; color: #555; }
+.admin-bar { background: #fff; border-bottom: 1px solid var(--line); }
+.admin-bar .container { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0; }
+.admin-bar a { text-decoration: none; padding: 8px 14px; border-radius: 10px; color: var(--muted); font-weight: 600; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
+.admin-bar a.active { background: #fff0e6; color: var(--brand-dark); }
+.page-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.page-head h1 { margin: 0; font-size: 1.35rem; }
+.form-grid { display: grid; grid-template-columns: 1fr; gap: 0 16px; }
+.mono { font-family: ui-monospace, Menlo, monospace; font-size: .8rem; direction: ltr; }
+
+/* modal */
+.modal { position: fixed; inset: 0; background: rgba(20,33,61,.5); display: none; place-items: center; padding: 16px; z-index: 50; }
+.modal.open { display: grid; }
+.modal .box { background: #fff; border-radius: var(--radius); padding: 20px; max-width: 420px; width: 100%; }
+.modal .box h3 { margin-top: 0; }
+.modal .row-btns { display: flex; gap: 10px; justify-content: flex-start; margin-top: 16px; }
+.site-footer { color: var(--muted); text-align: center; padding: 24px 0; font-size: .85rem; }
+
+@media (min-width: 640px) {
+  .cards { grid-template-columns: repeat(2, 1fr); }
+  .filters { grid-template-columns: repeat(4, 1fr); }
+  .form-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 960px) {
+  .cards { grid-template-columns: repeat(3, 1fr); }
+  .details { grid-template-columns: 1.3fr 1fr; align-items: start; }
+  .hero h1 { font-size: 2rem; }
+}
+.table-wrap.fit table { min-width: 0; }
+@media (max-width: 560px) {
+  .brand small, .nav .phone { display: none; }
+  .brand { font-size: 1.05rem; }
+  .nav { gap: 6px; }
+  .nav a, .nav button { padding: 6px 10px; font-size: .85rem; }
+  .table-wrap.fit th:nth-child(4), .table-wrap.fit td:nth-child(4) { display: none; }
+  .table-wrap.fit th, .table-wrap.fit td { padding: 10px 8px; }
+}
+
+/* ---- prototype only ---- */
+:root { color-scheme: light; }
+body { padding-bottom: 76px; }
+.proto { position: fixed; inset-inline: 0; bottom: 0; z-index: 60; background: #fff; border-top: 2px solid var(--brand); padding: 8px 16px; display: flex; gap: 10px; align-items: center; }
+.proto b { white-space: nowrap; font-size: .9rem; }
+.proto select { flex: 1; min-width: 0; max-width: 440px; min-height: 44px; padding: 6px 10px; font-size: 16px; }
+.proto button { white-space: nowrap; }
+.show [data-go], .show [data-do] { outline: 2px dashed var(--brand); outline-offset: 2px; }
+@media (max-width: 560px) { .proto b { display: none; } }
+</style>
+</head>
+<body>
+<div id="screen"></div>
+<div class="proto"><b>Prototype</b><select id="pick" aria-label="اختر الشاشة"></select><button class="btn secondary small" id="hot" aria-pressed="false">أماكن الضغط</button></div>
+<script>
+{
+// Sample data: the same six demo cars as the real website. Nothing here talks to a server.
+const IMG = {
+ "v1-1": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23e8eef6%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%22140%22%20fill%3D%22%23c8ccd2%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%226%22%20fill%3D%22%2300000010%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22402%22%20rx%3D%22300%22%20ry%3D%2216%22%20fill%3D%22%2300000030%22%2F%3E%3Cpath%20d%3D%22M110%20330%20Q105%20280%20150%20270%20L250%20255%20Q300%20190%20380%20185%20L520%20185%20Q575%20188%20615%20250%20L690%20265%20Q720%20275%20718%20330%20Z%22%20fill%3D%22%23c9ccd1%22%20stroke%3D%22%2300000040%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M270%20255%20Q310%20205%20380%20200%20L440%20200%20L440%20255%20Z%22%20fill%3D%22%23cfe3f2%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M455%20200%20L515%20200%20Q560%20204%20590%20255%20L455%20255%20Z%22%20fill%3D%22%23cfe3f2%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Cline%20x1%3D%22447%22%20y1%3D%22200%22%20x2%3D%22447%22%20y2%3D%22330%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22380%22%20y%3D%22275%22%20width%3D%2230%22%20height%3D%227%22%20rx%3D%223%22%20fill%3D%22%2300000040%22%2F%3E%3Crect%20x%3D%22510%22%20y%3D%22275%22%20width%3D%2230%22%20height%3D%227%22%20rx%3D%223%22%20fill%3D%22%2300000040%22%2F%3E%3Crect%20x%3D%22690%22%20y%3D%22285%22%20width%3D%2226%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23ffd27a%22%2F%3E%3Crect%20x%3D%22112%22%20y%3D%22285%22%20width%3D%2220%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23d93a2b%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22340%22%20r%3D%2246%22%20fill%3D%22%231b1b1e%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22340%22%20r%3D%2225.3%22%20fill%3D%22%239aa1ab%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22340%22%20r%3D%228.28%22%20fill%3D%22%2355595f%22%2F%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22340%22%20r%3D%2246%22%20fill%3D%22%231b1b1e%22%2F%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22340%22%20r%3D%2225.3%22%20fill%3D%22%239aa1ab%22%2F%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22340%22%20r%3D%228.28%22%20fill%3D%22%2355595f%22%2F%3E%3Cellipse%20cx%3D%22660%22%20cy%3D%22300%22%20rx%3D%2260%22%20ry%3D%2238%22%20fill%3D%22%2300000035%22%2F%3E%3Cellipse%20cx%3D%22652%22%20cy%3D%22294%22%20rx%3D%2236.0%22%20ry%3D%2219.0%22%20fill%3D%22%23ffffff22%22%2F%3E%3Cg%20transform%3D%22translate(640%20300)%20scale(0.8)%22%20stroke%3D%22%232b2b2b%22%20stroke-width%3D%224%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M0%200%20L30%20-18%20L52%206%20L80%20-10%22%2F%3E%3Cpath%20d%3D%22M30%20-18%20L36%20-46%22%2F%3E%3Cpath%20d%3D%22M52%206%20L58%2034%20L84%2040%22%2F%3E%3Cpath%20d%3D%22M0%200%20L-24%2022%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+ "v1-2": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23eef1f5%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%22140%22%20fill%3D%22%23c2c7ce%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%226%22%20fill%3D%22%2300000010%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22415%22%20rx%3D%22240%22%20ry%3D%2216%22%20fill%3D%22%2300000030%22%2F%3E%3Cpath%20d%3D%22M190%20380%20L190%20270%20Q200%20230%20250%20220%20L300%20150%20Q320%20130%20360%20128%20L440%20128%20Q480%20130%20500%20150%20L550%20220%20Q600%20230%20610%20270%20L610%20380%20Z%22%20fill%3D%22%23c9ccd1%22%20stroke%3D%22%2300000040%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M290%20215%20L320%20155%20Q330%20142%20360%20142%20L440%20142%20Q470%20142%20480%20155%20L510%20215%20Z%22%20fill%3D%22%23cfe3f2%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22215%22%20y%3D%22255%22%20width%3D%2290%22%20height%3D%2234%22%20rx%3D%2212%22%20fill%3D%22%23fff6d6%22%20stroke%3D%22%2300000030%22%2F%3E%3Crect%20x%3D%22495%22%20y%3D%22255%22%20width%3D%2290%22%20height%3D%2234%22%20rx%3D%2212%22%20fill%3D%22%23fff6d6%22%20stroke%3D%22%2300000030%22%2F%3E%3Crect%20x%3D%22325%22%20y%3D%22290%22%20width%3D%22150%22%20height%3D%2250%22%20rx%3D%228%22%20fill%3D%22%232a2d33%22%2F%3E%3Crect%20x%3D%22345%22%20y%3D%22350%22%20width%3D%22110%22%20height%3D%2224%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20stroke%3D%22%23333%22%2F%3E%3Crect%20x%3D%22200%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Crect%20x%3D%22540%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22300%22%20rx%3D%22150%22%20ry%3D%2260%22%20fill%3D%22%2300000035%22%2F%3E%3Cellipse%20cx%3D%22392%22%20cy%3D%22294%22%20rx%3D%2290.0%22%20ry%3D%2230.0%22%20fill%3D%22%23ffffff22%22%2F%3E%3Cg%20transform%3D%22translate(330%20280)%20scale(1)%22%20stroke%3D%22%232b2b2b%22%20stroke-width%3D%224%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M0%200%20L30%20-18%20L52%206%20L80%20-10%22%2F%3E%3Cpath%20d%3D%22M30%20-18%20L36%20-46%22%2F%3E%3Cpath%20d%3D%22M52%206%20L58%2034%20L84%2040%22%2F%3E%3Cpath%20d%3D%22M0%200%20L-24%2022%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(470%20255)%20scale(0.8)%22%20stroke%3D%22%232b2b2b%22%20stroke-width%3D%224%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M0%200%20L30%20-18%20L52%206%20L80%20-10%22%2F%3E%3Cpath%20d%3D%22M30%20-18%20L36%20-46%22%2F%3E%3Cpath%20d%3D%22M52%206%20L58%2034%20L84%2040%22%2F%3E%3Cpath%20d%3D%22M0%200%20L-24%2022%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+ "v1-3": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23e4e9f0%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%22140%22%20fill%3D%22%23bfc5cd%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%226%22%20fill%3D%22%2300000010%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22415%22%20rx%3D%22240%22%20ry%3D%2216%22%20fill%3D%22%2300000030%22%2F%3E%3Cpath%20d%3D%22M190%20380%20L190%20270%20Q200%20235%20250%20228%20L295%20150%20Q315%20130%20360%20128%20L440%20128%20Q485%20130%20505%20150%20L550%20228%20Q600%20235%20610%20270%20L610%20380%20Z%22%20fill%3D%22%23c9ccd1%22%20stroke%3D%22%2300000040%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M300%20220%20L325%20158%20Q335%20144%20362%20144%20L438%20144%20Q465%20144%20475%20158%20L500%20220%20Z%22%20fill%3D%22%23b9cddc%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22210%22%20y%3D%22250%22%20width%3D%22100%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%23d93a2b%22%2F%3E%3Crect%20x%3D%22490%22%20y%3D%22250%22%20width%3D%22100%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%23d93a2b%22%2F%3E%3Crect%20x%3D%22345%22%20y%3D%22300%22%20width%3D%22110%22%20height%3D%2226%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20stroke%3D%22%23333%22%2F%3E%3Crect%20x%3D%22200%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Crect%20x%3D%22540%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3C%2Fsvg%3E",
+ "v2-1": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23e8eef6%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%22140%22%20fill%3D%22%23c8ccd2%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%226%22%20fill%3D%22%2300000010%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22402%22%20rx%3D%22300%22%20ry%3D%2216%22%20fill%3D%22%2300000030%22%2F%3E%3Cpath%20d%3D%22M110%20330%20Q105%20280%20150%20270%20L250%20255%20Q300%20190%20380%20185%20L520%20185%20Q575%20188%20615%20250%20L690%20265%20Q720%20275%20718%20330%20Z%22%20fill%3D%22%231f4e8c%22%20stroke%3D%22%2300000040%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M270%20255%20Q310%20205%20380%20200%20L440%20200%20L440%20255%20Z%22%20fill%3D%22%23cfe3f2%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M455%20200%20L515%20200%20Q560%20204%20590%20255%20L455%20255%20Z%22%20fill%3D%22%23cfe3f2%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Cline%20x1%3D%22447%22%20y1%3D%22200%22%20x2%3D%22447%22%20y2%3D%22330%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22380%22%20y%3D%22275%22%20width%3D%2230%22%20height%3D%227%22%20rx%3D%223%22%20fill%3D%22%2300000040%22%2F%3E%3Crect%20x%3D%22510%22%20y%3D%22275%22%20width%3D%2230%22%20height%3D%227%22%20rx%3D%223%22%20fill%3D%22%2300000040%22%2F%3E%3Crect%20x%3D%22690%22%20y%3D%22285%22%20width%3D%2226%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23ffd27a%22%2F%3E%3Crect%20x%3D%22112%22%20y%3D%22285%22%20width%3D%2220%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23d93a2b%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22340%22%20r%3D%2246%22%20fill%3D%22%231b1b1e%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22340%22%20r%3D%2225.3%22%20fill%3D%22%239aa1ab%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22340%22%20r%3D%228.28%22%20fill%3D%22%2355595f%22%2F%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22340%22%20r%3D%2246%22%20fill%3D%22%231b1b1e%22%2F%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22340%22%20r%3D%2225.3%22%20fill%3D%22%239aa1ab%22%2F%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22340%22%20r%3D%228.28%22%20fill%3D%22%2355595f%22%2F%3E%3Cellipse%20cx%3D%22450%22%20cy%3D%22290%22%20rx%3D%22120%22%20ry%3D%2245%22%20fill%3D%22%2300000035%22%2F%3E%3Cellipse%20cx%3D%22442%22%20cy%3D%22284%22%20rx%3D%2272.0%22%20ry%3D%2222.5%22%20fill%3D%22%23ffffff22%22%2F%3E%3Cg%20transform%3D%22translate(390%20280)%20scale(1)%22%20stroke%3D%22%232b2b2b%22%20stroke-width%3D%224%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M0%200%20L30%20-18%20L52%206%20L80%20-10%22%2F%3E%3Cpath%20d%3D%22M30%20-18%20L36%20-46%22%2F%3E%3Cpath%20d%3D%22M52%206%20L58%2034%20L84%2040%22%2F%3E%3Cpath%20d%3D%22M0%200%20L-24%2022%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(500%20300)%20scale(0.8)%22%20stroke%3D%22%232b2b2b%22%20stroke-width%3D%224%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M0%200%20L30%20-18%20L52%206%20L80%20-10%22%2F%3E%3Cpath%20d%3D%22M30%20-18%20L36%20-46%22%2F%3E%3Cpath%20d%3D%22M52%206%20L58%2034%20L84%2040%22%2F%3E%3Cpath%20d%3D%22M0%200%20L-24%2022%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+ "v2-2": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23eef1f5%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%22140%22%20fill%3D%22%23c2c7ce%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%226%22%20fill%3D%22%2300000010%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22415%22%20rx%3D%22240%22%20ry%3D%2216%22%20fill%3D%22%2300000030%22%2F%3E%3Cpath%20d%3D%22M190%20380%20L190%20270%20Q200%20230%20250%20220%20L300%20150%20Q320%20130%20360%20128%20L440%20128%20Q480%20130%20500%20150%20L550%20220%20Q600%20230%20610%20270%20L610%20380%20Z%22%20fill%3D%22%231f4e8c%22%20stroke%3D%22%2300000040%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M290%20215%20L320%20155%20Q330%20142%20360%20142%20L440%20142%20Q470%20142%20480%20155%20L510%20215%20Z%22%20fill%3D%22%23cfe3f2%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22215%22%20y%3D%22255%22%20width%3D%2290%22%20height%3D%2234%22%20rx%3D%2212%22%20fill%3D%22%23fff6d6%22%20stroke%3D%22%2300000030%22%2F%3E%3Crect%20x%3D%22495%22%20y%3D%22255%22%20width%3D%2290%22%20height%3D%2234%22%20rx%3D%2212%22%20fill%3D%22%23fff6d6%22%20stroke%3D%22%2300000030%22%2F%3E%3Crect%20x%3D%22325%22%20y%3D%22290%22%20width%3D%22150%22%20height%3D%2250%22%20rx%3D%228%22%20fill%3D%22%232a2d33%22%2F%3E%3Crect%20x%3D%22345%22%20y%3D%22350%22%20width%3D%22110%22%20height%3D%2224%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20stroke%3D%22%23333%22%2F%3E%3Crect%20x%3D%22200%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Crect%20x%3D%22540%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Cellipse%20cx%3D%22590%22%20cy%3D%22300%22%20rx%3D%2240%22%20ry%3D%2250%22%20fill%3D%22%2300000035%22%2F%3E%3Cellipse%20cx%3D%22582%22%20cy%3D%22294%22%20rx%3D%2224.0%22%20ry%3D%2225.0%22%20fill%3D%22%23ffffff22%22%2F%3E%3C%2Fsvg%3E",
+ "v2-3": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23e4e9f0%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%22140%22%20fill%3D%22%23bfc5cd%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%226%22%20fill%3D%22%2300000010%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22415%22%20rx%3D%22240%22%20ry%3D%2216%22%20fill%3D%22%2300000030%22%2F%3E%3Cpath%20d%3D%22M190%20380%20L190%20270%20Q200%20235%20250%20228%20L295%20150%20Q315%20130%20360%20128%20L440%20128%20Q485%20130%20505%20150%20L550%20228%20Q600%20235%20610%20270%20L610%20380%20Z%22%20fill%3D%22%231f4e8c%22%20stroke%3D%22%2300000040%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M300%20220%20L325%20158%20Q335%20144%20362%20144%20L438%20144%20Q465%20144%20475%20158%20L500%20220%20Z%22%20fill%3D%22%23b9cddc%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22210%22%20y%3D%22250%22%20width%3D%22100%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%23d93a2b%22%2F%3E%3Crect%20x%3D%22490%22%20y%3D%22250%22%20width%3D%22100%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%23d93a2b%22%2F%3E%3Crect%20x%3D%22345%22%20y%3D%22300%22%20width%3D%22110%22%20height%3D%2226%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20stroke%3D%22%23333%22%2F%3E%3Crect%20x%3D%22200%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Crect%20x%3D%22540%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Cellipse%20cx%3D%22210%22%20cy%3D%22300%22%20rx%3D%2240%22%20ry%3D%2250%22%20fill%3D%22%2300000035%22%2F%3E%3Cellipse%20cx%3D%22202%22%20cy%3D%22294%22%20rx%3D%2224.0%22%20ry%3D%2225.0%22%20fill%3D%22%23ffffff22%22%2F%3E%3C%2Fsvg%3E",
+ "v3-1": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23e8eef6%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%22140%22%20fill%3D%22%23c8ccd2%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%226%22%20fill%3D%22%2300000010%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22402%22%20rx%3D%22300%22%20ry%3D%2216%22%20fill%3D%22%2300000030%22%2F%3E%3Cpath%20d%3D%22M110%20330%20Q105%20280%20150%20270%20L250%20255%20Q300%20190%20380%20185%20L520%20185%20Q575%20188%20615%20250%20L690%20265%20Q720%20275%20718%20330%20Z%22%20fill%3D%22%23b3261e%22%20stroke%3D%22%2300000040%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M270%20255%20Q310%20205%20380%20200%20L440%20200%20L440%20255%20Z%22%20fill%3D%22%23cfe3f2%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M455%20200%20L515%20200%20Q560%20204%20590%20255%20L455%20255%20Z%22%20fill%3D%22%23cfe3f2%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Cline%20x1%3D%22447%22%20y1%3D%22200%22%20x2%3D%22447%22%20y2%3D%22330%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22380%22%20y%3D%22275%22%20width%3D%2230%22%20height%3D%227%22%20rx%3D%223%22%20fill%3D%22%2300000040%22%2F%3E%3Crect%20x%3D%22510%22%20y%3D%22275%22%20width%3D%2230%22%20height%3D%227%22%20rx%3D%223%22%20fill%3D%22%2300000040%22%2F%3E%3Crect%20x%3D%22690%22%20y%3D%22285%22%20width%3D%2226%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23ffd27a%22%2F%3E%3Crect%20x%3D%22112%22%20y%3D%22285%22%20width%3D%2220%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23d93a2b%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22340%22%20r%3D%2246%22%20fill%3D%22%231b1b1e%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22340%22%20r%3D%2225.3%22%20fill%3D%22%239aa1ab%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22340%22%20r%3D%228.28%22%20fill%3D%22%2355595f%22%2F%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22340%22%20r%3D%2246%22%20fill%3D%22%231b1b1e%22%2F%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22340%22%20r%3D%2225.3%22%20fill%3D%22%239aa1ab%22%2F%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22340%22%20r%3D%228.28%22%20fill%3D%22%2355595f%22%2F%3E%3Cellipse%20cx%3D%22150%22%20cy%3D%22300%22%20rx%3D%2260%22%20ry%3D%2238%22%20fill%3D%22%2300000035%22%2F%3E%3Cellipse%20cx%3D%22142%22%20cy%3D%22294%22%20rx%3D%2236.0%22%20ry%3D%2219.0%22%20fill%3D%22%23ffffff22%22%2F%3E%3Cg%20transform%3D%22translate(130%20300)%20scale(0.8)%22%20stroke%3D%22%232b2b2b%22%20stroke-width%3D%224%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M0%200%20L30%20-18%20L52%206%20L80%20-10%22%2F%3E%3Cpath%20d%3D%22M30%20-18%20L36%20-46%22%2F%3E%3Cpath%20d%3D%22M52%206%20L58%2034%20L84%2040%22%2F%3E%3Cpath%20d%3D%22M0%200%20L-24%2022%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+ "v3-2": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23eef1f5%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%22140%22%20fill%3D%22%23c2c7ce%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%226%22%20fill%3D%22%2300000010%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22415%22%20rx%3D%22240%22%20ry%3D%2216%22%20fill%3D%22%2300000030%22%2F%3E%3Cpath%20d%3D%22M190%20380%20L190%20270%20Q200%20230%20250%20220%20L300%20150%20Q320%20130%20360%20128%20L440%20128%20Q480%20130%20500%20150%20L550%20220%20Q600%20230%20610%20270%20L610%20380%20Z%22%20fill%3D%22%23b3261e%22%20stroke%3D%22%2300000040%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M290%20215%20L320%20155%20Q330%20142%20360%20142%20L440%20142%20Q470%20142%20480%20155%20L510%20215%20Z%22%20fill%3D%22%23cfe3f2%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22215%22%20y%3D%22255%22%20width%3D%2290%22%20height%3D%2234%22%20rx%3D%2212%22%20fill%3D%22%23fff6d6%22%20stroke%3D%22%2300000030%22%2F%3E%3Crect%20x%3D%22495%22%20y%3D%22255%22%20width%3D%2290%22%20height%3D%2234%22%20rx%3D%2212%22%20fill%3D%22%23fff6d6%22%20stroke%3D%22%2300000030%22%2F%3E%3Crect%20x%3D%22325%22%20y%3D%22290%22%20width%3D%22150%22%20height%3D%2250%22%20rx%3D%228%22%20fill%3D%22%232a2d33%22%2F%3E%3Crect%20x%3D%22345%22%20y%3D%22350%22%20width%3D%22110%22%20height%3D%2224%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20stroke%3D%22%23333%22%2F%3E%3Crect%20x%3D%22200%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Crect%20x%3D%22540%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3C%2Fsvg%3E",
+ "v3-3": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23e4e9f0%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%22140%22%20fill%3D%22%23bfc5cd%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%226%22%20fill%3D%22%2300000010%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22415%22%20rx%3D%22240%22%20ry%3D%2216%22%20fill%3D%22%2300000030%22%2F%3E%3Cpath%20d%3D%22M190%20380%20L190%20270%20Q200%20235%20250%20228%20L295%20150%20Q315%20130%20360%20128%20L440%20128%20Q485%20130%20505%20150%20L550%20228%20Q600%20235%20610%20270%20L610%20380%20Z%22%20fill%3D%22%23b3261e%22%20stroke%3D%22%2300000040%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M300%20220%20L325%20158%20Q335%20144%20362%20144%20L438%20144%20Q465%20144%20475%20158%20L500%20220%20Z%22%20fill%3D%22%23b9cddc%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22210%22%20y%3D%22250%22%20width%3D%22100%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%23d93a2b%22%2F%3E%3Crect%20x%3D%22490%22%20y%3D%22250%22%20width%3D%22100%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%23d93a2b%22%2F%3E%3Crect%20x%3D%22345%22%20y%3D%22300%22%20width%3D%22110%22%20height%3D%2226%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20stroke%3D%22%23333%22%2F%3E%3Crect%20x%3D%22200%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Crect%20x%3D%22540%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22280%22%20rx%3D%22160%22%20ry%3D%2260%22%20fill%3D%22%2300000035%22%2F%3E%3Cellipse%20cx%3D%22392%22%20cy%3D%22274%22%20rx%3D%2296.0%22%20ry%3D%2230.0%22%20fill%3D%22%23ffffff22%22%2F%3E%3Cg%20transform%3D%22translate(320%20270)%20scale(1)%22%20stroke%3D%22%232b2b2b%22%20stroke-width%3D%224%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M0%200%20L30%20-18%20L52%206%20L80%20-10%22%2F%3E%3Cpath%20d%3D%22M30%20-18%20L36%20-46%22%2F%3E%3Cpath%20d%3D%22M52%206%20L58%2034%20L84%2040%22%2F%3E%3Cpath%20d%3D%22M0%200%20L-24%2022%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(460%20250)%20scale(0.9)%22%20stroke%3D%22%232b2b2b%22%20stroke-width%3D%224%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M0%200%20L30%20-18%20L52%206%20L80%20-10%22%2F%3E%3Cpath%20d%3D%22M30%20-18%20L36%20-46%22%2F%3E%3Cpath%20d%3D%22M52%206%20L58%2034%20L84%2040%22%2F%3E%3Cpath%20d%3D%22M0%200%20L-24%2022%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+ "v4-1": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23e8eef6%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%22140%22%20fill%3D%22%23c8ccd2%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%226%22%20fill%3D%22%2300000010%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22402%22%20rx%3D%22300%22%20ry%3D%2216%22%20fill%3D%22%2300000030%22%2F%3E%3Cpath%20d%3D%22M110%20330%20Q105%20280%20150%20270%20L250%20255%20Q300%20190%20380%20185%20L520%20185%20Q575%20188%20615%20250%20L690%20265%20Q720%20275%20718%20330%20Z%22%20fill%3D%22%23f1f1ee%22%20stroke%3D%22%2300000040%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M270%20255%20Q310%20205%20380%20200%20L440%20200%20L440%20255%20Z%22%20fill%3D%22%23cfe3f2%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M455%20200%20L515%20200%20Q560%20204%20590%20255%20L455%20255%20Z%22%20fill%3D%22%23cfe3f2%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Cline%20x1%3D%22447%22%20y1%3D%22200%22%20x2%3D%22447%22%20y2%3D%22330%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22380%22%20y%3D%22275%22%20width%3D%2230%22%20height%3D%227%22%20rx%3D%223%22%20fill%3D%22%2300000040%22%2F%3E%3Crect%20x%3D%22510%22%20y%3D%22275%22%20width%3D%2230%22%20height%3D%227%22%20rx%3D%223%22%20fill%3D%22%2300000040%22%2F%3E%3Crect%20x%3D%22690%22%20y%3D%22285%22%20width%3D%2226%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23ffd27a%22%2F%3E%3Crect%20x%3D%22112%22%20y%3D%22285%22%20width%3D%2220%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23d93a2b%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22340%22%20r%3D%2246%22%20fill%3D%22%231b1b1e%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22340%22%20r%3D%2225.3%22%20fill%3D%22%239aa1ab%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22340%22%20r%3D%228.28%22%20fill%3D%22%2355595f%22%2F%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22340%22%20r%3D%2246%22%20fill%3D%22%231b1b1e%22%2F%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22340%22%20r%3D%2225.3%22%20fill%3D%22%239aa1ab%22%2F%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22340%22%20r%3D%228.28%22%20fill%3D%22%2355595f%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22300%22%20width%3D%22800%22%20height%3D%22200%22%20fill%3D%22%236b4f2a40%22%2F%3E%3Cpath%20d%3D%22M0%20300%20Q100%20290%20200%20300%20T400%20300%20T600%20300%20T800%20300%22%20stroke%3D%22%236b4f2a90%22%20stroke-width%3D%225%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E",
+ "v4-2": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23eef1f5%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%22140%22%20fill%3D%22%23c2c7ce%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%226%22%20fill%3D%22%2300000010%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22415%22%20rx%3D%22240%22%20ry%3D%2216%22%20fill%3D%22%2300000030%22%2F%3E%3Cpath%20d%3D%22M190%20380%20L190%20270%20Q200%20230%20250%20220%20L300%20150%20Q320%20130%20360%20128%20L440%20128%20Q480%20130%20500%20150%20L550%20220%20Q600%20230%20610%20270%20L610%20380%20Z%22%20fill%3D%22%23f1f1ee%22%20stroke%3D%22%2300000040%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M290%20215%20L320%20155%20Q330%20142%20360%20142%20L440%20142%20Q470%20142%20480%20155%20L510%20215%20Z%22%20fill%3D%22%23cfe3f2%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22215%22%20y%3D%22255%22%20width%3D%2290%22%20height%3D%2234%22%20rx%3D%2212%22%20fill%3D%22%23fff6d6%22%20stroke%3D%22%2300000030%22%2F%3E%3Crect%20x%3D%22495%22%20y%3D%22255%22%20width%3D%2290%22%20height%3D%2234%22%20rx%3D%2212%22%20fill%3D%22%23fff6d6%22%20stroke%3D%22%2300000030%22%2F%3E%3Crect%20x%3D%22325%22%20y%3D%22290%22%20width%3D%22150%22%20height%3D%2250%22%20rx%3D%228%22%20fill%3D%22%232a2d33%22%2F%3E%3Crect%20x%3D%22345%22%20y%3D%22350%22%20width%3D%22110%22%20height%3D%2224%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20stroke%3D%22%23333%22%2F%3E%3Crect%20x%3D%22200%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Crect%20x%3D%22540%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22300%22%20width%3D%22800%22%20height%3D%22200%22%20fill%3D%22%236b4f2a40%22%2F%3E%3Cpath%20d%3D%22M0%20300%20Q100%20290%20200%20300%20T400%20300%20T600%20300%20T800%20300%22%20stroke%3D%22%236b4f2a90%22%20stroke-width%3D%225%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E",
+ "v4-3": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23e4e9f0%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%22140%22%20fill%3D%22%23bfc5cd%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%226%22%20fill%3D%22%2300000010%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22415%22%20rx%3D%22240%22%20ry%3D%2216%22%20fill%3D%22%2300000030%22%2F%3E%3Cpath%20d%3D%22M190%20380%20L190%20270%20Q200%20235%20250%20228%20L295%20150%20Q315%20130%20360%20128%20L440%20128%20Q485%20130%20505%20150%20L550%20228%20Q600%20235%20610%20270%20L610%20380%20Z%22%20fill%3D%22%23f1f1ee%22%20stroke%3D%22%2300000040%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M300%20220%20L325%20158%20Q335%20144%20362%20144%20L438%20144%20Q465%20144%20475%20158%20L500%20220%20Z%22%20fill%3D%22%23b9cddc%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22210%22%20y%3D%22250%22%20width%3D%22100%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%23d93a2b%22%2F%3E%3Crect%20x%3D%22490%22%20y%3D%22250%22%20width%3D%22100%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%23d93a2b%22%2F%3E%3Crect%20x%3D%22345%22%20y%3D%22300%22%20width%3D%22110%22%20height%3D%2226%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20stroke%3D%22%23333%22%2F%3E%3Crect%20x%3D%22200%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Crect%20x%3D%22540%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%22300%22%20width%3D%22800%22%20height%3D%22200%22%20fill%3D%22%236b4f2a40%22%2F%3E%3Cpath%20d%3D%22M0%20300%20Q100%20290%20200%20300%20T400%20300%20T600%20300%20T800%20300%22%20stroke%3D%22%236b4f2a90%22%20stroke-width%3D%225%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E",
+ "v5-1": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23e8eef6%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%22140%22%20fill%3D%22%23c8ccd2%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%226%22%20fill%3D%22%2300000010%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22402%22%20rx%3D%22300%22%20ry%3D%2216%22%20fill%3D%22%2300000030%22%2F%3E%3Cpath%20d%3D%22M110%20330%20Q105%20280%20150%20270%20L250%20255%20Q300%20190%20380%20185%20L520%20185%20Q575%20188%20615%20250%20L690%20265%20Q720%20275%20718%20330%20Z%22%20fill%3D%22%232f2f33%22%20stroke%3D%22%2300000040%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M270%20255%20Q310%20205%20380%20200%20L440%20200%20L440%20255%20Z%22%20fill%3D%22%23cfe3f2%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M455%20200%20L515%20200%20Q560%20204%20590%20255%20L455%20255%20Z%22%20fill%3D%22%23cfe3f2%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Cline%20x1%3D%22447%22%20y1%3D%22200%22%20x2%3D%22447%22%20y2%3D%22330%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22380%22%20y%3D%22275%22%20width%3D%2230%22%20height%3D%227%22%20rx%3D%223%22%20fill%3D%22%2300000040%22%2F%3E%3Crect%20x%3D%22510%22%20y%3D%22275%22%20width%3D%2230%22%20height%3D%227%22%20rx%3D%223%22%20fill%3D%22%2300000040%22%2F%3E%3Crect%20x%3D%22690%22%20y%3D%22285%22%20width%3D%2226%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23ffd27a%22%2F%3E%3Crect%20x%3D%22112%22%20y%3D%22285%22%20width%3D%2220%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23d93a2b%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22340%22%20r%3D%2246%22%20fill%3D%22%231b1b1e%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22340%22%20r%3D%2225.3%22%20fill%3D%22%239aa1ab%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22340%22%20r%3D%228.28%22%20fill%3D%22%2355595f%22%2F%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22340%22%20r%3D%2246%22%20fill%3D%22%231b1b1e%22%2F%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22340%22%20r%3D%2225.3%22%20fill%3D%22%239aa1ab%22%2F%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22340%22%20r%3D%228.28%22%20fill%3D%22%2355595f%22%2F%3E%3Cellipse%20cx%3D%22620%22%20cy%3D%22250%22%20rx%3D%22110%22%20ry%3D%2270%22%20fill%3D%22%2300000070%22%2F%3E%3Cellipse%20cx%3D%22600%22%20cy%3D%22230%22%20rx%3D%2260%22%20ry%3D%2240%22%20fill%3D%22%2300000060%22%2F%3E%3C%2Fsvg%3E",
+ "v5-2": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23eef1f5%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%22140%22%20fill%3D%22%23c2c7ce%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%226%22%20fill%3D%22%2300000010%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22415%22%20rx%3D%22240%22%20ry%3D%2216%22%20fill%3D%22%2300000030%22%2F%3E%3Cpath%20d%3D%22M190%20380%20L190%20270%20Q200%20230%20250%20220%20L300%20150%20Q320%20130%20360%20128%20L440%20128%20Q480%20130%20500%20150%20L550%20220%20Q600%20230%20610%20270%20L610%20380%20Z%22%20fill%3D%22%232f2f33%22%20stroke%3D%22%2300000040%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M290%20215%20L320%20155%20Q330%20142%20360%20142%20L440%20142%20Q470%20142%20480%20155%20L510%20215%20Z%22%20fill%3D%22%23cfe3f2%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22215%22%20y%3D%22255%22%20width%3D%2290%22%20height%3D%2234%22%20rx%3D%2212%22%20fill%3D%22%23fff6d6%22%20stroke%3D%22%2300000030%22%2F%3E%3Crect%20x%3D%22495%22%20y%3D%22255%22%20width%3D%2290%22%20height%3D%2234%22%20rx%3D%2212%22%20fill%3D%22%23fff6d6%22%20stroke%3D%22%2300000030%22%2F%3E%3Crect%20x%3D%22325%22%20y%3D%22290%22%20width%3D%22150%22%20height%3D%2250%22%20rx%3D%228%22%20fill%3D%22%232a2d33%22%2F%3E%3Crect%20x%3D%22345%22%20y%3D%22350%22%20width%3D%22110%22%20height%3D%2224%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20stroke%3D%22%23333%22%2F%3E%3Crect%20x%3D%22200%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Crect%20x%3D%22540%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22230%22%20rx%3D%22200%22%20ry%3D%2290%22%20fill%3D%22%2300000075%22%2F%3E%3C%2Fsvg%3E",
+ "v5-3": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23e4e9f0%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%22140%22%20fill%3D%22%23bfc5cd%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%226%22%20fill%3D%22%2300000010%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22415%22%20rx%3D%22240%22%20ry%3D%2216%22%20fill%3D%22%2300000030%22%2F%3E%3Cpath%20d%3D%22M190%20380%20L190%20270%20Q200%20235%20250%20228%20L295%20150%20Q315%20130%20360%20128%20L440%20128%20Q485%20130%20505%20150%20L550%20228%20Q600%20235%20610%20270%20L610%20380%20Z%22%20fill%3D%22%232f2f33%22%20stroke%3D%22%2300000040%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M300%20220%20L325%20158%20Q335%20144%20362%20144%20L438%20144%20Q465%20144%20475%20158%20L500%20220%20Z%22%20fill%3D%22%23b9cddc%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22210%22%20y%3D%22250%22%20width%3D%22100%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%23d93a2b%22%2F%3E%3Crect%20x%3D%22490%22%20y%3D%22250%22%20width%3D%22100%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%23d93a2b%22%2F%3E%3Crect%20x%3D%22345%22%20y%3D%22300%22%20width%3D%22110%22%20height%3D%2226%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20stroke%3D%22%23333%22%2F%3E%3Crect%20x%3D%22200%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Crect%20x%3D%22540%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22140%22%20rx%3D%22120%22%20ry%3D%2240%22%20fill%3D%22%2300000040%22%2F%3E%3C%2Fsvg%3E",
+ "v6-1": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23e8eef6%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%22140%22%20fill%3D%22%23c8ccd2%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%226%22%20fill%3D%22%2300000010%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22402%22%20rx%3D%22300%22%20ry%3D%2216%22%20fill%3D%22%2300000030%22%2F%3E%3Cpath%20d%3D%22M110%20330%20Q105%20280%20150%20270%20L250%20255%20Q300%20190%20380%20185%20L520%20185%20Q575%20188%20615%20250%20L690%20265%20Q720%20275%20718%20330%20Z%22%20fill%3D%22%235b6e4a%22%20stroke%3D%22%2300000040%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M270%20255%20Q310%20205%20380%20200%20L440%20200%20L440%20255%20Z%22%20fill%3D%22%23cfe3f2%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M455%20200%20L515%20200%20Q560%20204%20590%20255%20L455%20255%20Z%22%20fill%3D%22%23cfe3f2%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Cline%20x1%3D%22447%22%20y1%3D%22200%22%20x2%3D%22447%22%20y2%3D%22330%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%223%22%2F%3E%3Crect%20x%3D%22380%22%20y%3D%22275%22%20width%3D%2230%22%20height%3D%227%22%20rx%3D%223%22%20fill%3D%22%2300000040%22%2F%3E%3Crect%20x%3D%22510%22%20y%3D%22275%22%20width%3D%2230%22%20height%3D%227%22%20rx%3D%223%22%20fill%3D%22%2300000040%22%2F%3E%3Crect%20x%3D%22690%22%20y%3D%22285%22%20width%3D%2226%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23ffd27a%22%2F%3E%3Crect%20x%3D%22112%22%20y%3D%22285%22%20width%3D%2220%22%20height%3D%2216%22%20rx%3D%224%22%20fill%3D%22%23d93a2b%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22340%22%20r%3D%2246%22%20fill%3D%22%231b1b1e%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22340%22%20r%3D%2225.3%22%20fill%3D%22%239aa1ab%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22340%22%20r%3D%228.28%22%20fill%3D%22%2355595f%22%2F%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22340%22%20r%3D%2246%22%20fill%3D%22%231b1b1e%22%2F%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22340%22%20r%3D%2225.3%22%20fill%3D%22%239aa1ab%22%2F%3E%3Ccircle%20cx%3D%22590%22%20cy%3D%22340%22%20r%3D%228.28%22%20fill%3D%22%2355595f%22%2F%3E%3Cellipse%20cx%3D%22660%22%20cy%3D%22300%22%20rx%3D%2260%22%20ry%3D%2238%22%20fill%3D%22%2300000035%22%2F%3E%3Cellipse%20cx%3D%22652%22%20cy%3D%22294%22%20rx%3D%2236.0%22%20ry%3D%2219.0%22%20fill%3D%22%23ffffff22%22%2F%3E%3Cg%20transform%3D%22translate(640%20300)%20scale(0.8)%22%20stroke%3D%22%232b2b2b%22%20stroke-width%3D%224%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M0%200%20L30%20-18%20L52%206%20L80%20-10%22%2F%3E%3Cpath%20d%3D%22M30%20-18%20L36%20-46%22%2F%3E%3Cpath%20d%3D%22M52%206%20L58%2034%20L84%2040%22%2F%3E%3Cpath%20d%3D%22M0%200%20L-24%2022%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+ "v6-2": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23eef1f5%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%22140%22%20fill%3D%22%23c2c7ce%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%226%22%20fill%3D%22%2300000010%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22415%22%20rx%3D%22240%22%20ry%3D%2216%22%20fill%3D%22%2300000030%22%2F%3E%3Cpath%20d%3D%22M190%20380%20L190%20270%20Q200%20230%20250%20220%20L300%20150%20Q320%20130%20360%20128%20L440%20128%20Q480%20130%20500%20150%20L550%20220%20Q600%20230%20610%20270%20L610%20380%20Z%22%20fill%3D%22%235b6e4a%22%20stroke%3D%22%2300000040%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M290%20215%20L320%20155%20Q330%20142%20360%20142%20L440%20142%20Q470%20142%20480%20155%20L510%20215%20Z%22%20fill%3D%22%23cfe3f2%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22215%22%20y%3D%22255%22%20width%3D%2290%22%20height%3D%2234%22%20rx%3D%2212%22%20fill%3D%22%23fff6d6%22%20stroke%3D%22%2300000030%22%2F%3E%3Crect%20x%3D%22495%22%20y%3D%22255%22%20width%3D%2290%22%20height%3D%2234%22%20rx%3D%2212%22%20fill%3D%22%23fff6d6%22%20stroke%3D%22%2300000030%22%2F%3E%3Crect%20x%3D%22325%22%20y%3D%22290%22%20width%3D%22150%22%20height%3D%2250%22%20rx%3D%228%22%20fill%3D%22%232a2d33%22%2F%3E%3Crect%20x%3D%22345%22%20y%3D%22350%22%20width%3D%22110%22%20height%3D%2224%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20stroke%3D%22%23333%22%2F%3E%3Crect%20x%3D%22200%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Crect%20x%3D%22540%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22300%22%20rx%3D%22150%22%20ry%3D%2260%22%20fill%3D%22%2300000035%22%2F%3E%3Cellipse%20cx%3D%22392%22%20cy%3D%22294%22%20rx%3D%2290.0%22%20ry%3D%2230.0%22%20fill%3D%22%23ffffff22%22%2F%3E%3Cg%20transform%3D%22translate(330%20280)%20scale(1)%22%20stroke%3D%22%232b2b2b%22%20stroke-width%3D%224%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M0%200%20L30%20-18%20L52%206%20L80%20-10%22%2F%3E%3Cpath%20d%3D%22M30%20-18%20L36%20-46%22%2F%3E%3Cpath%20d%3D%22M52%206%20L58%2034%20L84%2040%22%2F%3E%3Cpath%20d%3D%22M0%200%20L-24%2022%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate(470%20255)%20scale(0.8)%22%20stroke%3D%22%232b2b2b%22%20stroke-width%3D%224%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M0%200%20L30%20-18%20L52%206%20L80%20-10%22%2F%3E%3Cpath%20d%3D%22M30%20-18%20L36%20-46%22%2F%3E%3Cpath%20d%3D%22M52%206%20L58%2034%20L84%2040%22%2F%3E%3Cpath%20d%3D%22M0%200%20L-24%2022%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+ "v6-3": "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20500%22%3E%3Crect%20width%3D%22800%22%20height%3D%22500%22%20fill%3D%22%23e4e9f0%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%22140%22%20fill%3D%22%23bfc5cd%22%2F%3E%3Crect%20y%3D%22360%22%20width%3D%22800%22%20height%3D%226%22%20fill%3D%22%2300000010%22%2F%3E%3Cellipse%20cx%3D%22400%22%20cy%3D%22415%22%20rx%3D%22240%22%20ry%3D%2216%22%20fill%3D%22%2300000030%22%2F%3E%3Cpath%20d%3D%22M190%20380%20L190%20270%20Q200%20235%20250%20228%20L295%20150%20Q315%20130%20360%20128%20L440%20128%20Q485%20130%20505%20150%20L550%20228%20Q600%20235%20610%20270%20L610%20380%20Z%22%20fill%3D%22%235b6e4a%22%20stroke%3D%22%2300000040%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M300%20220%20L325%20158%20Q335%20144%20362%20144%20L438%20144%20Q465%20144%20475%20158%20L500%20220%20Z%22%20fill%3D%22%23b9cddc%22%20stroke%3D%22%2300000030%22%20stroke-width%3D%222%22%2F%3E%3Crect%20x%3D%22210%22%20y%3D%22250%22%20width%3D%22100%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%23d93a2b%22%2F%3E%3Crect%20x%3D%22490%22%20y%3D%22250%22%20width%3D%22100%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%23d93a2b%22%2F%3E%3Crect%20x%3D%22345%22%20y%3D%22300%22%20width%3D%22110%22%20height%3D%2226%22%20rx%3D%223%22%20fill%3D%22%23fff%22%20stroke%3D%22%23333%22%2F%3E%3Crect%20x%3D%22200%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3Crect%20x%3D%22540%22%20y%3D%22370%22%20width%3D%2260%22%20height%3D%2240%22%20rx%3D%226%22%20fill%3D%22%231b1b1e%22%2F%3E%3C%2Fsvg%3E"
+};
+const CARS = [
+  { id: 1, name: 'تويوتا كورولا', model: 'Corolla XLi', year: 2019, km: '٨٦٬٠٠٠', dmg: 'أمامي', run: true, st: 'open', left: '١ يوم ٢٣:٤٥:١٠', min: '١٥٠٬٠٠٠', start: '١٨‏/١٢‏/٢٠٢٦، ٦:٠٠ م', end: '٢١‏/١٢‏/٢٠٢٦، ٦:٠٠ م', desc: 'صدمة أمامية خفيفة، الكبوت والصدام الأمامي يحتاجان تغيير. المحرك سليم.' },
+  { id: 2, name: 'هيونداي إلنترا', model: 'Elantra HD', year: 2016, km: '١٤٢٬٠٠٠', dmg: 'جانبي', run: true, st: 'open', left: '٠٥:٤٥:١٠', min: '٩٠٬٠٠٠', start: '١٩‏/١٢‏/٢٠٢٦، ٨:٠٠ ص', end: '٢٠‏/١٢‏/٢٠٢٦، ١٢:٠٠ ص', desc: 'خبطة في الباب الأمامي والخلفي من ناحية السائق. الشاسيه سليم.' },
+  { id: 3, name: 'كيا سيراتو', model: 'Cerato K3', year: 2021, km: '٣٩٬٠٠٠', dmg: 'خلفي', run: false, st: 'open', left: '٠٠:٠٨:٤٢', min: '٢١٠٬٠٠٠', start: '١٩‏/١٢‏/٢٠٢٦، ٤:٠٠ م', end: '١٩‏/١٢‏/٢٠٢٦، ٦:١٥ م', desc: 'صدمة خلفية قوية، الشنطة والصدام الخلفي. لا تعمل حالياً.' },
+  { id: 4, name: 'نيسان صني', model: 'Sunny N17', year: 2018, km: '١٢٠٬٠٠٠', dmg: 'غرق', run: false, st: 'ended', min: '٦٠٬٠٠٠', start: '١٦‏/١٢‏/٢٠٢٦، ٦:٠٠ م', end: '١٨‏/١٢‏/٢٠٢٦، ٦:٠٠ م', desc: 'تعرضت لمياه أمطار حتى مستوى المقاعد. تحتاج كشف كهرباء.' },
+  { id: 5, name: 'شيفروليه أوبترا', model: 'Optra', year: 2017, km: '٩٨٬٠٠٠', dmg: 'حريق', run: false, st: 'ended', min: '٤٥٬٠٠٠', start: '١٧‏/١٢‏/٢٠٢٦، ٦:٠٠ م', end: '١٩‏/١٢‏/٢٠٢٦، ٤:٠٠ م', desc: 'حريق جزئي في غرفة المحرك. الكابينة بحالة جيدة.' },
+  { id: 6, name: 'ميتسوبيشي لانسر', model: 'Lancer Shark', year: 2020, km: '٦١٬٠٠٠', dmg: 'أمامي', run: true, st: 'scheduled', draft: true, min: '١٧٥٬٠٠٠', start: '٢٠‏/١٢‏/٢٠٢٦، ٦:٠٠ م', end: '٢٢‏/١٢‏/٢٠٢٦، ٦:٠٠ م', desc: 'صدمة أمامية متوسطة، الرادياتير والفانوس الأيمن.' },
+];
+const PUBLIC = CARS.filter((c) => !c.draft);
+const ST = { open: 'مفتوح', scheduled: 'لم يبدأ', ended: 'انتهى', won: 'فزت', not_won: 'لم تفز' };
+const car = (id) => CARS[id - 1], pic = (id, n = 1) => IMG[`v${id}-${n}`];
+const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+const st = (k) => `<span class="status ${k}">${ST[k]}</span>`;
+const a = (go, text, cls = '', extra = '') => `<a href="#${go}" data-go="${go}" class="${cls}" ${extra}>${text}</a>`;
+const btn = (go, text, cls = '') => `<button type="button" data-go="${go}" class="${cls}">${text}</button>`;
+const field = (id, label, value = '', attr = '') => `<div class="field"><label for="${id}">${label}</label><input id="${id}" value="${value}" ${attr}></div>`;
+const opts = (first, list) => `<option value="">${first}</option>` + list.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+const msg = (kind, text) => `<div class="msg ${kind}">${text}</div>`;
+
+// ---------- shared layout: role g = guest, b = bidder, a = admin ----------
+function layout(role, main, { admin = false, tab = '' } = {}) {
+  const nav = { g: a('signin', 'تسجيل الدخول', 'cta'),
+    b: a('b-bids', 'مزايداتي') + '<span class="phone">01000000001</span>' + btn('home', 'تسجيل الخروج'),
+    a: a('a-list', 'لوحة التحكم') + a('home', 'الموقع') + '<span class="phone">admin</span>' + btn('a-login', 'تسجيل الخروج') }[role];
+  const brandTo = role === 'a' ? 'a-list' : role === 'b' ? 'b-home' : admin ? 'a-login' : 'home';
+  const tabs = tab && `<nav class="admin-bar"><div class="container">${[['a-list', 'الإعلانات'], ['a-add', 'إضافة سيارة'], ['a-audit', 'سجل الأحداث']].map(([go, t]) => a(go, t, tab === go ? 'active' : '')).join('')}</div></nav>`;
+  return `<header class="site-header"><div class="container">${a(brandTo, `<span class="brand-mark">🚗</span><span>Mazroof Cars<small>${admin ? 'لوحة تحكم المسؤول' : 'مزادات السيارات المتضررة'}</small></span>`, 'brand')}<nav class="nav">${nav}</nav></div></header>${tabs}${main}
+    <footer class="site-footer">Mazroof Cars · مشروع CSE251 · مزاد بالظرف المغلق: لا أحد يرى مبالغ الآخرين</footer>`;
+}
+
+// ---------- guest + bidder ----------
+const card = (c, pre) => a(`${pre}car-${c.id}`, `<div class="photo"><img src="${pic(c.id)}" alt="${c.name}"><span class="badge ${c.st}">${ST[c.st]}</span></div>
+  <div class="body"><h3>${c.name}</h3><div class="meta"><span>${ar(c.year)}</span><span>${c.km} كم</span></div>
+  <div class="tags"><span class="tag damage">ضرر ${c.dmg}</span><span class="tag ${c.run ? 'run' : 'norun'}">${c.run ? 'تعمل' : 'لا تعمل'}</span></div>
+  <div class="foot">${c.st === 'ended' ? '<span>المزاد</span><span class="countdown ended">انتهى المزاد</span>' : `<span>الوقت المتبقي</span><span class="countdown">${c.left}</span>`}</div></div>`, 'card', `data-car="${c.id}"`);
+const home = (role, word = '') => layout(role, `<section class="hero"><div class="container"><h1>سيارات متضررة بمزاد الظرف المغلق</h1><p>قدّم مزايدة واحدة سرية قبل انتهاء الوقت. أعلى مزايدة صحيحة تفوز.</p></div></section>
+  <main class="container"><form class="search-panel" id="search"><div class="search-row"><input id="q" type="search" value="${word}" placeholder="ابحث باسم السيارة أو الموديل" aria-label="بحث"><button class="btn" data-do="filter">بحث</button></div>
+  <div class="filters"><select id="f-year" aria-label="سنة الصنع">${opts('كل السنوات', [2021, 2019, 2018, 2017, 2016].map((y) => [y, y]))}</select>
+  <select id="f-st" aria-label="حالة المزاد">${opts('كل الحالات', [['open', 'مفتوح'], ['scheduled', 'لم يبدأ'], ['ended', 'انتهى']])}</select>
+  <select id="f-dmg" aria-label="نوع الضرر">${opts('كل أنواع الضرر', ['أمامي', 'جانبي', 'خلفي', 'غرق', 'حريق'].map((d) => [d, d]))}</select>
+  <select id="f-run" aria-label="حالة التشغيل">${opts('تعمل / لا تعمل', [['true', 'تعمل'], ['false', 'لا تعمل']])}</select></div>
+  <div class="filters-actions"><button class="btn secondary small" type="button" data-do="clear">مسح كل الفلاتر</button></div></form>
+  <div class="result-bar"><span id="count"></span></div><div id="none" class="empty" hidden><b>لا توجد سيارات مطابقة</b><p>جرّب كلمة بحث أخرى أو امسح الفلاتر.</p></div>
+  <div class="cards" id="cards">${PUBLIC.map((c) => card(c, role === 'g' ? '' : 'b-')).join('')}</div></main>`);
+
+const bidForm = (c, low) => `<div class="field"><label for="amount">مبلغ مزايدتك (جنيه)</label><input id="amount" inputmode="numeric" value="${low ? '1000' : ''}" placeholder="${c.min}"><div class="hint">أقل مزايدة: ${c.min} جنيه. يمكنك تقديم مزايدة واحدة فقط وهي سرية.</div></div>
+  ${low ? msg('error', `المبلغ يجب أن يكون ${c.min} جنيه أو أكثر`) : ''}${btn(`b-done-${c.id}`, 'قدّم مزايدتك', 'btn block')}${low ? '' : `<p class="hint">${a(`b-low-${c.id}`, 'شاهد: مبلغ أقل من المسموح')}</p>`}`;
+const BOX = {
+  guest: () => a('signin', 'سجّل الدخول للمزايدة', 'btn block') + '<p class="hint">التصفح متاح للجميع، والمزايدة تحتاج تسجيل دخول برقم الموبايل.</p>',
+  form: (c) => bidForm(c, false),
+  low: (c) => bidForm(c, true),
+  done: () => msg('ok', 'تم استلام مزايدتك. المبلغ سري ولا يراه أحد غيرك.') + '<div class="row"><span>مزايدتك</span><b>٢٢٠٬٠٠٠ جنيه</b></div><div class="row"><span>وقت التقديم</span><b>١٩‏/١٢‏/٢٠٢٦، ٦:٠٥ م</b></div>' + a('b-bids', 'مزايداتي', 'btn secondary block', 'style="margin-top:12px"'),
+  ended: () => '<div class="result ended"><b>انتهى المزاد</b><div>تم إغلاق المزاد ولا يمكن تقديم مزايدات.</div></div>',
+  won: () => '<div class="result won"><div>مبروك! فزت بهذا المزاد</div><div class="amount">٨٥٬٠٠٠ جنيه</div><div>سيتواصل معك فريقنا لإتمام الشراء.</div></div>',
+  preview: () => msg('info', 'معاينة: هكذا سيرى المستخدمون الإعلان.'),
+};
+function details(role, id, box, back) {
+  const c = car(id);
+  const specs = [['سنة الصنع', ar(c.year)], ['عدد الكيلومترات', `${c.km} كم`], ['نوع الضرر', c.dmg], ['حالة التشغيل', c.run ? 'تعمل' : 'لا تعمل']];
+  return layout(role, `<main class="container page">${a(back, `→ ${role === 'a' ? 'لوحة التحكم' : 'كل السيارات'}`, 'back')}
+  <div class="details"><section><div class="gallery"><div class="main"><img id="mainPhoto" src="${pic(id)}" alt="${c.name}"></div><div class="thumbs">${[1, 2, 3].map((n) => `<button type="button" data-do="photo" data-n="${n}" data-id="${id}" class="${n === 1 ? 'active' : ''}" aria-label="صورة ${ar(n)}"><img src="${pic(id, n)}" alt=""></button>`).join('')}</div></div>
+  <div class="panel" style="margin-top:16px"><h1 style="margin:0 0 4px;font-size:1.4rem">${c.name}</h1><div class="meta">${c.model}</div><p>${c.desc}</p><div class="specs">${specs.map(([k, v]) => `<div class="spec"><span>${k}</span><b>${v}</b></div>`).join('')}</div></div></section>
+  <aside class="panel auction-box"><h2>المزاد</h2><div class="row"><span>الحالة</span>${st(c.st)}</div><div class="row"><span>أقل مزايدة</span><b>${c.min} جنيه</b></div><div class="row"><span>يغلق في</span><b>${c.end}</b></div>
+  <div class="row"><span>الوقت المتبقي</span><b class="countdown big-count">${c.left || (c.st === 'scheduled' ? 'لم يبدأ بعد' : 'انتهى المزاد')}</b></div><div style="margin-top:14px">${BOX[box](c)}</div></aside></div></main>`, { admin: role === 'a' });
+}
+const auth = (title, body, admin) => layout('g', `<main class="container"><div class="auth panel"><h1 style="margin-top:0;font-size:1.4rem">${title}</h1>${body}</div></main>`, { admin });
+const phoneScreen = (bad) => auth('تسجيل الدخول', `${bad ? msg('error', 'أدخل رقم موبايل مصري صحيح من 11 رقم يبدأ بـ 01') : '<p class="hint">ادخل برقم موبايلك. أول مرة؟ سيتم إنشاء حسابك تلقائياً.</p>'}
+  ${field('phone', 'رقم الموبايل', bad ? '123' : '01000000001', 'class="ltr"')}${btn('code', 'إرسال كود التحقق', 'btn block')}${bad ? '' : `<p class="hint">${a('signin-wrong', 'شاهد: رقم غير صحيح')}</p>`}<p class="demo-accounts">المسؤول؟ ${a('a-login', 'دخول لوحة التحكم')}</p>`);
+const codeScreen = (bad) => auth('تسجيل الدخول', `${bad ? msg('error', 'الكود غير صحيح') : msg('ok', 'تم إرسال الكود إلى 01000000001')}<div class="demo-code">كود تجريبي (بدل رسالة SMS):<br><b>4821</b></div>
+  ${field('code', 'كود التحقق', bad ? '0000' : '4821', 'class="ltr" maxlength="4"')}<p class="hint">الكود صالح لمدة ٥ دقائق. بعد ٣ محاولات خاطئة يتوقف التحقق لمدة دقيقة.</p>
+  ${btn('b-home', 'تأكيد', 'btn block')}<div style="height:8px"></div>${btn('code', 'إرسال كود جديد', 'btn secondary block')}${bad ? '' : `<p class="hint">${a('code-wrong', 'شاهد: كود غير صحيح')}</p>`}`);
+const MINE = [[4, '٨٥٬٠٠٠', 'won', 'b-car-4'], [5, '١٢٠٬٠٠٠', 'not_won', 'b-car-5'], [3, '٢٢٠٬٠٠٠', 'open', 'b-done-3']];
+const myBids = () => layout('b', `<main class="container page"><div class="page-head"><h1>مزايداتي</h1><span class="hint">مرتبة حسب وقت إغلاق المزاد</span></div><div class="table-wrap fit"><table><thead><tr><th></th><th>السيارة</th><th>مزايدتك</th><th>يغلق في</th><th>الحالة</th></tr></thead><tbody>${MINE.map(([id, amt, s, go]) => `<tr><td><img class="mini" src="${pic(id)}" alt=""></td><td>${a(go, car(id).name)}</td><td>${amt} جنيه</td><td>${car(id).end}</td><td>${st(s)}</td></tr>`).join('')}</tbody></table></div></main>`);
+const denied = () => layout('b', `<main class="container page"><div class="empty"><b>غير مسموح</b><p>هذه الصفحة للمسؤول فقط.</p>${a('b-home', 'الرئيسية', 'btn')}</div></main>`, { admin: true });
+
+// ---------- admin ----------
+const adminPage = (tab, main) => layout('a', `<main class="container page">${main}</main>`, { admin: true, tab });
+const login = (bad) => auth('دخول لوحة التحكم', `${bad ? msg('error', 'اسم المستخدم أو كلمة المرور غير صحيحة') : ''}${field('user', 'اسم المستخدم', 'admin', 'class="ltr"')}${field('pass', 'كلمة المرور', bad ? '' : 'admin123', 'class="ltr" type="password" autocomplete="off"')}${btn('a-list', 'دخول', 'btn block')}
+  ${bad ? '' : `<p class="hint">${a('a-login-wrong', 'شاهد: بيانات غير صحيحة')} · ${a('b-denied', 'شاهد: دخول بحساب مزايد')}</p>`}`, true);
+function list({ note = '', published = false, deleted = false, modal = false } = {}) {
+  const rows = CARS.filter((c) => !(deleted && c.draft)).map((c) => { const pub = !c.draft || published; return `<tr><td><img class="mini" src="${pic(c.id)}" alt=""></td><td><b>${c.name}</b><div class="hint">${c.model} · ${ar(c.year)}</div></td>
+    <td><span class="status ${pub ? 'open' : 'draft'}">${pub ? 'منشور' : 'مسودة'}</span></td><td>${st(c.st)}</td><td>${c.min} جنيه</td><td>${c.start}</td><td>${c.end}</td>
+    <td><div class="actions">${a(`a-edit-${c.id}`, 'تعديل', 'btn secondary small')}${a(`a-preview-${c.id}`, 'معاينة', 'btn secondary small')}${!c.draft ? '' : pub ? btn('a-list', 'إخفاء', 'btn secondary small') : btn('a-published', 'نشر', 'btn small')}${a(`a-bids-${c.id}`, 'المزايدات', 'btn secondary small')}${a('a-audit', 'السجل', 'btn secondary small')}</div></td></tr>`; }).join('');
+  return adminPage('a-list', `<div class="page-head"><h1>الإعلانات</h1><div class="actions">${a('a-add', '+ إضافة سيارة', 'btn small')}${btn('a-reset', 'إعادة تحميل البيانات التجريبية', 'btn danger small')}</div></div>${note && msg('ok', note)}
+  <div class="table-wrap"><table><thead><tr><th></th><th>السيارة</th><th>الإعلان</th><th>المزاد</th><th>أقل مزايدة</th><th>البداية</th><th>النهاية</th><th>إجراءات</th></tr></thead><tbody>${rows}</tbody></table></div>
+  ${modal ? `<div class="modal open" role="dialog" aria-modal="true"><div class="box"><h3>إعادة تحميل البيانات التجريبية؟</h3><p>سيتم حذف كل السيارات والمزايدات والحسابات الحالية وتحميل ٦ سيارات تجريبية من جديد.</p><div class="row-btns">${btn('a-login', 'تأكيد', 'btn')}${btn('a-list', 'إلغاء', 'btn secondary')}</div></div></div>` : ''}`);
+}
+function carForm(c, refused) {
+  const v = (k) => (c ? c[k] : ''), lock = c && c.st !== 'scheduled' ? 'disabled' : '';
+  return adminPage(c ? 'a-edit' : 'a-add', `<div class="page-head"><h1>${c ? 'تعديل سيارة' : 'إضافة سيارة'}</h1>${a('a-list', '→ الإعلانات', 'back')}</div>${refused ? msg('error', 'لا يمكن حذف سيارة عليها مزايدات') : lock && msg('info', 'المزاد بدأ أو انتهى: لا يمكن تغيير مواعيده أو أقل مزايدة.')}
+  <div class="panel"><h2>بيانات السيارة</h2><div class="form-grid">${field('name', 'اسم السيارة *', v('name'))}${field('model', 'الموديل *', v('model'))}${field('year', 'سنة الصنع *', v('year'))}${field('km', 'عدد الكيلومترات *', v('km'))}
+  <div class="field"><label for="dmg">نوع الضرر *</label><select id="dmg">${['أمامي', 'خلفي', 'جانبي', 'غرق', 'حريق', 'ميكانيكي'].map((d) => `<option ${v('dmg') === d ? 'selected' : ''}>${d}</option>`).join('')}</select></div>
+  <div class="field"><label for="run">حالة التشغيل *</label><select id="run"><option>تعمل</option><option ${c && !c.run ? 'selected' : ''}>لا تعمل</option></select></div></div>
+  <div class="field"><label for="desc">وصف الضرر</label><textarea id="desc">${v('desc')}</textarea></div>
+  <div class="field"><label for="photos">روابط الصور (رابط في كل سطر، 3 صور على الأقل) *</label><textarea id="photos" class="ltr">${c ? [1, 2, 3].map((n) => `/img/cars/v${c.id}-${n}.svg`).join('\n') : ''}</textarea></div>
+  <h2>المزاد</h2><div class="form-grid">${field('start', 'وقت البداية *', v('start'), lock)}${field('end', 'وقت النهاية *', v('end'), lock)}${field('min', 'أقل مزايدة (جنيه) *', v('min'), lock)}</div>
+  <div class="actions">${btn('a-saved', 'حفظ', 'btn')}${c ? btn(c.draft ? 'a-deleted' : `a-nodelete-${c.id}`, 'حذف السيارة', 'btn danger') : ''}</div></div>`);
+}
+const BIDS = { 1: [['٥', '٣']], 2: [['٦', '٤']], 3: [['٧', '٢']], 4: [['١', '٢', '٨٥٬٠٠٠'], ['٢', '٣', '٨٠٬٠٠٠']], 5: [['٣', '٣', '١٢٠٬٠٠٠'], ['٤', '٢', '١٢٠٬٠٠٠']] };
+function records(id, opened) {
+  const c = car(id);
+  const top = opened ? msg('ok', 'تم فتح المزايدات والتحقق من بصمتها.') : c.st === 'ended' ? btn(`a-opened-${id}`, 'فتح المزايدات والتحقق منها', 'btn') + '<p class="hint">سيتم تسجيل اسمك ووقت الفتح في سجل الأحداث.</p>' : msg('info', 'المزايدات مشفرة ولا يمكن فتحها قبل انتهاء المزاد.');
+  const rows = (BIDS[id] || []).map(([n, u, amt], i) => `<tr><td>${n}</td><td>مستخدم #${u}</td><td>${opened ? `${amt} جنيه` : 'مشفرة'}</td><td class="mono">${['8c15aa79552a41fe', 'b07e3d91c6aa208d'][i]}…</td><td>${opened ? 'نعم' : '—'}</td></tr>`).join('');
+  return adminPage('a-records', `<div class="page-head"><h1>سجل المزايدات: ${c.name}</h1>${a('a-list', '→ الإعلانات', 'back')}</div>${top}
+  <div class="table-wrap"><table><thead><tr><th>#</th><th>المزايد</th><th>المبلغ</th><th>بصمة التحقق (hash)</th><th>سليمة؟</th></tr></thead><tbody>${rows || '<tr><td colspan="5">لا توجد مزايدات</td></tr>'}</tbody></table></div>`);
+}
+const EVENTS = [['١٩‏/١٢‏/٢٠٢٦، ٦:٠٥ م', 3, 'تقديم مزايدة', 'مزايدة مشفرة', 'مستخدم #٢'], ['١٩‏/١٢‏/٢٠٢٦، ٤:٠٠ م', 5, 'تحديد الفائز', 'الفائز: مستخدم #٣ بمبلغ ١٢٠٬٠٠٠ جنيه', 'system'], ['١٩‏/١٢‏/٢٠٢٦، ٤:٠٠ م', 5, 'إغلاق المزاد', 'أغلق المزاد عند وقت النهاية', 'system'],
+  ['١٨‏/١٢‏/٢٠٢٦، ٧:١٠ م', 4, 'فتح المزايدات', 'تم فتح ٢ مزايدة', 'admin'], ['١٨‏/١٢‏/٢٠٢٦، ٦:٠٠ م', 4, 'تحديد الفائز', 'الفائز: مستخدم #٢ بمبلغ ٨٥٬٠٠٠ جنيه', 'system'], ['١٨‏/١٢‏/٢٠٢٦، ٦:٠٠ م', 4, 'إغلاق المزاد', 'أغلق المزاد عند وقت النهاية', 'system']];
+const audit = () => adminPage('a-audit', `<div class="page-head"><h1>سجل الأحداث</h1><select id="f-car" style="max-width:280px" aria-label="تصفية حسب السيارة">${opts('كل السيارات', CARS.map((c) => [c.id, c.name]))}</select></div>
+  <div class="table-wrap"><table><thead><tr><th>الوقت</th><th>السيارة</th><th>الحدث</th><th>التفاصيل</th><th>بواسطة</th></tr></thead><tbody id="events">${EVENTS.map(([t, id, e, d, by]) => `<tr data-car="${id}"><td>${t}</td><td>${car(id).name}</td><td><span class="status">${e}</span></td><td>${d}</td><td>${by}</td></tr>`).join('')}<tr id="noevents" hidden><td colspan="5">لا توجد أحداث</td></tr></tbody></table></div>`);
+
+// ---------- every screen: id -> [title, render] ----------
+const G = {}, B = {}, A = {};
+G.home = ['الرئيسية', () => home('g')];
+G['no-results'] = ['الرئيسية: لا توجد نتائج', () => home('g', 'مرسيدس')];
+for (const c of PUBLIC) G[`car-${c.id}`] = [`تفاصيل: ${c.name}`, () => details('g', c.id, c.st === 'open' ? 'guest' : 'ended', 'home')];
+G.signin = ['تسجيل الدخول: رقم الموبايل', () => phoneScreen(false)];
+G['signin-wrong'] = ['تسجيل الدخول: رقم غير صحيح', () => phoneScreen(true)];
+G.code = ['تسجيل الدخول: كود التحقق', () => codeScreen(false)];
+G['code-wrong'] = ['تسجيل الدخول: كود غير صحيح', () => codeScreen(true)];
+B['b-home'] = ['الرئيسية بعد الدخول', () => home('b')];
+for (const c of PUBLIC) B[`b-car-${c.id}`] = [`تفاصيل: ${c.name}${c.id === 4 ? ' (فائز)' : ''}`, () => details('b', c.id, c.st === 'open' ? 'form' : c.id === 4 ? 'won' : 'ended', 'b-home')];
+for (const c of CARS.filter((x) => x.st === 'open')) {
+  B[`b-low-${c.id}`] = [`مبلغ أقل من المسموح: ${c.name}`, () => details('b', c.id, 'low', 'b-home')];
+  B[`b-done-${c.id}`] = [`تم استلام المزايدة: ${c.name}`, () => details('b', c.id, 'done', 'b-home')];
+}
+B['b-bids'] = ['مزايداتي', myBids];
+B['b-denied'] = ['مزايد يحاول دخول لوحة التحكم', denied];
+A['a-login'] = ['دخول المسؤول', () => login(false)];
+A['a-login-wrong'] = ['دخول المسؤول: بيانات غير صحيحة', () => login(true)];
+A['a-list'] = ['الإعلانات', () => list()];
+A['a-published'] = ['الإعلانات: بعد النشر', () => list({ note: 'تم نشر الإعلان', published: true })];
+A['a-saved'] = ['الإعلانات: بعد الحفظ', () => list({ note: 'تم الحفظ بنجاح' })];
+A['a-deleted'] = ['الإعلانات: بعد الحذف', () => list({ note: 'تم حذف السيارة', deleted: true })];
+A['a-reset'] = ['تأكيد إعادة البيانات التجريبية', () => list({ modal: true })];
+A['a-add'] = ['إضافة سيارة', () => carForm(null)];
+for (const c of CARS) {
+  A[`a-edit-${c.id}`] = [`تعديل: ${c.name}`, () => carForm(c)];
+  if (!c.draft) A[`a-nodelete-${c.id}`] = [`حذف مرفوض: ${c.name}`, () => carForm(c, true)];
+  A[`a-preview-${c.id}`] = [`معاينة: ${c.name}`, () => details('a', c.id, 'preview', 'a-list')];
+  A[`a-bids-${c.id}`] = [`المزايدات: ${c.name}`, () => records(c.id, false)];
+  if (c.st === 'ended') A[`a-opened-${c.id}`] = [`المزايدات بعد الفتح: ${c.name}`, () => records(c.id, true)];
+}
+A['a-audit'] = ['سجل الأحداث', audit];
+const ALL = { ...G, ...B, ...A };
+window.PROTO = { ids: Object.keys(ALL), html: (id) => ALL[id][1]() };   // used to check the links
+
+// ---------- navigation ----------
+const $ = (id) => document.getElementById(id);
+$('pick').innerHTML = [['زائر', G], ['مزايد', B], ['مسؤول', A]].map(([t, s]) => `<optgroup label="${t}">${Object.entries(s).map(([id, [n]]) => `<option value="${id}">${t}: ${n}</option>`).join('')}</optgroup>`).join('');
+function filter() {
+  if (!$('cards')) return;
+  const q = $('q').value.trim().toLowerCase(); let n = 0;
+  document.querySelectorAll('#cards .card').forEach((el) => {
+    const c = car(el.dataset.car);
+    const ok = `${c.name} ${c.model}`.toLowerCase().includes(q) && (!$('f-year').value || c.year === +$('f-year').value) && (!$('f-st').value || c.st === $('f-st').value)
+      && (!$('f-dmg').value || c.dmg === $('f-dmg').value) && (!$('f-run').value || String(c.run) === $('f-run').value);
+    el.style.display = ok ? '' : 'none'; n += ok;
+  });
+  $('count').textContent = `${ar(n)} سيارة`; $('none').hidden = n > 0;
+}
+let now = '';
+function show(id) { now = ALL[id] ? id : 'home'; $('screen').innerHTML = ALL[now][1](); $('pick').value = now; filter(); window.scrollTo(0, 0); }
+function go(id) { show(id); try { location.hash = id; } catch (e) { /* the page still works without it */ } }
+document.addEventListener('click', (e) => {
+  const d = e.target.closest('[data-do]'), g = e.target.closest('[data-go]');
+  if (d) {
+    e.preventDefault();
+    if (d.dataset.do === 'photo') { $('mainPhoto').src = pic(d.dataset.id, d.dataset.n); d.parentNode.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === d)); return; }
+    if (d.dataset.do === 'clear') $('search').querySelectorAll('input,select').forEach((x) => (x.value = ''));
+    filter();
+  } else if (g) { e.preventDefault(); go(g.dataset.go); }
+});
+document.addEventListener('submit', (e) => { e.preventDefault(); filter(); });
+document.addEventListener('change', (e) => {
+  const id = e.target.id, v = e.target.value;
+  if (id === 'pick') go(v);
+  else if (id === 'f-car') { let n = 0; document.querySelectorAll('#events [data-car]').forEach((r) => { r.hidden = Boolean(v) && r.dataset.car !== v; n += !r.hidden; }); $('noevents').hidden = n > 0; }
+  else if (/^f-/.test(id)) filter();
+});
+$('hot').onclick = () => $('hot').setAttribute('aria-pressed', document.body.classList.toggle('show'));
+window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id !== now) show(id); });
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
