@@ -13,5 +13,7 @@ try { host = new URL(url).hostname; } catch (e) { host = ''; }
 const noSsl = process.env.PGSSL === 'disable' || (process.env.PGSSL !== 'require' &&
   (!host || host === 'localhost' || host === '127.0.0.1' || !host.includes('.') || /host=\//.test(url)));
 const pool = new Pool({ connectionString: url, ssl: noSsl ? false : { rejectUnauthorized: false } });
+// A cloud database closes idle connections; without this listener that would stop the whole server.
+pool.on('error', (e) => console.error('idle database connection closed:', e.message));
 
 module.exports = pool;

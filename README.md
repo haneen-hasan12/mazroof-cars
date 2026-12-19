@@ -63,7 +63,7 @@ The admin can reload it at any time with **"إعادة تحميل البيانا
 
 ## Deploy (free)
 
-See [docs/DEPLOY.md](docs/DEPLOY.md) — one click on Render with the included `render.yaml`.
+See [docs/DEPLOY.md](docs/DEPLOY.md) — Vercel for the website and Neon for the PostgreSQL database.
 
 ## How the code follows our diagrams
 

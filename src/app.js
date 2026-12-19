@@ -42,7 +42,8 @@ function createApp(pool) {
   app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
   app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));
   app.use(errorHandler);
-  return { app, startClock: lifecycle.startClock, stopClock: lifecycle.stopClock };
+  return { app, startClock: lifecycle.startClock, stopClock: lifecycle.stopClock,
+    closeDueAuctions: () => lifecycle.statusController.closeDueAuctions() };
 }
 
 module.exports = createApp;
