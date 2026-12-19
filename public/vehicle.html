@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تفاصيل السيارة | Mazroof Cars</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main class="container page">
+    <a class="back" id="back" href="/">→ كل السيارات</a>
+    <div id="preview"></div>
+    <div id="message"></div>
+    <div class="details" id="details" hidden>
+      <section>
+        <div class="gallery"><div class="main"><img id="mainPhoto" alt=""></div><div class="thumbs" id="thumbs"></div></div>
+        <div class="panel" style="margin-top:16px">
+          <h1 id="title" style="margin:0 0 4px;font-size:1.4rem"></h1>
+          <div class="meta" id="sub"></div>
+          <p id="desc"></p>
+          <div class="specs" id="specs"></div>
+        </div>
+      </section>
+      <aside class="panel auction-box">
+        <h2>المزاد</h2>
+        <div class="row"><span>الحالة</span><b id="status"></b></div>
+        <div class="row"><span>أقل مزايدة</span><b id="minBid"></b></div>
+        <div class="row"><span>يغلق في</span><b id="closing"></b></div>
+        <div class="row"><span>الوقت المتبقي</span><b class="countdown big-count" id="countdown"></b></div>
+        <div id="bidArea" style="margin-top:14px"></div>
+      </aside>
+    </div>
+  </main>
+  <script src="/js/app.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const id = Number(App.param('id'));
+    const preview = App.param('preview') === '1';
+    let session, data, status;
+
+    function gallery(photos) {
+      $('mainPhoto').src = photos[0] || '';
+      $('thumbs').innerHTML = photos.map((p, i) => `<button type="button" class="${i ? '' : 'active'}" data-i="${i}" aria-label="صورة ${i + 1}"><img src="${App.esc(p)}" alt=""></button>`).join('');
+      $('thumbs').onclick = (e) => {
+        const b = e.target.closest('button'); if (!b) return;
+        $('mainPhoto').src = photos[b.dataset.i];
+        $('thumbs').querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
+      };
+    }
+
+    async function bidArea() {
+      const box = $('bidArea');
+      if (preview) { box.innerHTML = '<div class="msg info">معاينة: هكذا سيرى المستخدمون الإعلان.</div>'; return; }
+      if (status === 'scheduled') { box.innerHTML = '<div class="msg info">المزاد لم يبدأ بعد. ارجع عند وقت البداية.</div>'; return; }
+      if (status === 'ended') {
+        const o = await App.api(`/outcome/${id}`).catch(() => ({ state: 'ended' }));
+        box.innerHTML = o.state === 'won'
+          ? `<div class="result won"><div>🎉 مبروك! فزت بهذا المزاد</div><div class="amount">${App.money(o.amount)}</div><div>سيتواصل معك فريقنا لإتمام الشراء.</div></div>`
+          : '<div class="result ended"><b>انتهى المزاد</b><div>تم إغلاق المزاد ولا يمكن تقديم مزايدات.</div></div>';
+        return;
+      }
+      if (!session.signedIn) {
+        box.innerHTML = `<a class="btn block" href="/signin?return=${id}">سجّل الدخول للمزايدة</a><p class="hint">التصفح متاح للجميع، والمزايدة تحتاج تسجيل دخول برقم الموبايل.</p>`;
+        return;
+      }
+      if (session.user.role === 'admin') { box.innerHTML = '<div class="msg info">حساب المسؤول لا يمكنه المزايدة.</div>'; return; }
+      const mine = (await App.api(`/bids/mine/${id}`)).bid;
+      if (mine) {
+        box.innerHTML = `<div class="msg ok">✔ تم استلام مزايدتك. المبلغ سري ولا يراه أحد غيرك.</div><div class="row"><span>مزايدتك</span><b>${App.money(mine.amount)}</b></div><div class="row"><span>وقت التقديم</span><b>${App.date(mine.createdAt)}</b></div>`;
+        return;
+      }
+      box.innerHTML = `<form id="bidForm"><div class="field"><label for="amount">مبلغ مزايدتك (جنيه)</label>
+        <input id="amount" type="number" inputmode="numeric" min="${data.minimumBid}" step="1" required placeholder="${data.minimumBid}">
+        <div class="hint">أقل مزايدة: ${App.money(data.minimumBid)}. يمكنك تقديم مزايدة واحدة فقط وهي سرية.</div></div>
+        <div id="bidMsg"></div><button class="btn block" type="submit">قدّم مزايدتك</button></form>`;
+      $('bidForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const btn = e.target.querySelector('button'); btn.disabled = true;
+        try {
+          await App.api('/bids', { method: 'POST', body: { vehicleId: id, amount: Number($('amount').value) } });
+          await bidArea();
+        } catch (err) { App.msg($('bidMsg'), err.message); btn.disabled = false; }
+      };
+    }
+
+    (async () => {
+      session = await App.header({ admin: preview }); App.footer(); await App.syncClock();
+      try {
+        if (preview) {
+          data = await App.api(`/admin/vehicles/${id}/preview`);
+          $('back').href = '/admin/'; $('back').textContent = '→ لوحة التحكم';
+        } else {
+          data = await App.api(`/vehicles/${id}`);
+        }
+        const st = await App.api(`/auctions/${id}/status`);
+        status = st.status;
+        const v = data.vehicle;
+        document.title = `${v.name} | Mazroof Cars`;
+        $('title').textContent = v.name;
+        $('sub').innerHTML = `<span>${App.esc(v.model)}</span>`;
+        $('desc').textContent = v.description;
+        $('specs').innerHTML = [['سنة الصنع', String(v.year ?? '—')], ['عدد الكيلومترات', `${App.num(v.mileage)} كم`],
+          ['نوع الضرر', v.damageType], ['حالة التشغيل', v.running ? 'تعمل' : 'لا تعمل']]
+          .map(([k, val]) => `<div class="spec"><span>${k}</span><b>${App.esc(val)}</b></div>`).join('');
+        gallery(v.photos);
+        $('status').innerHTML = `<span class="status ${status}">${App.statusLabel(status)}</span>`;
+        $('minBid').textContent = App.money(data.minimumBid);
+        $('closing').textContent = App.date(data.closingTime);
+        if (status === 'open') $('countdown').dataset.end = new Date(App.now() + st.timeLeftMs).toISOString();
+        else $('countdown').textContent = status === 'scheduled' ? 'لم يبدأ بعد' : 'انتهى المزاد';
+        $('details').hidden = false;
+        await bidArea();
+        // at zero the page switches to "Auction ended" without a reload (FR13.11)
+        App.startCountdowns(() => {
+          status = 'ended';
+          $('status').innerHTML = `<span class="status ended">${App.statusLabel('ended')}</span>`;
+          $('bidArea').innerHTML = '<div class="result ended"><b>انتهى المزاد</b><div>جاري حساب النتيجة…</div></div>';
+          setTimeout(bidArea, 7000);   // the server clock closes the auction and picks the winner
+        });
+      } catch (e) {
+        App.msg($('message'), e.status === 404 ? 'السيارة غير موجودة أو لم تُنشر بعد' : e.message);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# One-click deploy on Render (Blueprint): a free Node web service + a free PostgreSQL database.
+services:
+  - type: web
+    name: mazroof-cars
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/time
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mazroof-db
+          property: connectionString
+databases:
+  - name: mazroof-db
+    plan: free
+    databaseName: mazroof

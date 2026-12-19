@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لوحة التحكم | Mazroof Cars</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="admin-bar"><div class="container"><a href="/admin/" class="active">الإعلانات</a><a href="/admin/vehicle" class="">إضافة سيارة</a><a href="/admin/audit" class="">سجل الأحداث</a></div></nav>
+  <main class="container page">
+    <div class="page-head"><h1>الإعلانات</h1>
+      <div class="actions"><a class="btn small" href="/admin/vehicle">+ إضافة سيارة</a><button class="btn danger small" id="resetBtn">إعادة تحميل البيانات التجريبية</button></div></div>
+    <div id="message"></div>
+    <div class="table-wrap"><table><thead><tr><th></th><th>السيارة</th><th>الإعلان</th><th>المزاد</th><th>أقل مزايدة</th><th>البداية</th><th>النهاية</th><th>إجراءات</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="8">جاري التحميل…</td></tr></tbody></table></div>
+  </main>
+  <div class="modal" id="confirm" role="dialog" aria-modal="true"><div class="box">
+    <h3 id="cTitle"></h3><p id="cText"></p>
+    <div class="row-btns"><button class="btn" id="cYes">تأكيد</button><button class="btn secondary" id="cNo">إلغاء</button></div></div></div>
+  <script src="/js/app.js"></script>
+  <script>
+    // every admin page checks the role (FR7.2)
+    async function adminGuard() {
+      const s = await App.header({ admin: true }); App.footer();
+      document.querySelector('.site-header').after(document.querySelector('.admin-bar'));
+      if (!s.signedIn) { location.href = '/admin/login'; return null; }
+      if (s.user.role !== 'admin') { document.querySelector('.admin-bar').remove(); document.querySelector('main').innerHTML = '<div class="empty"><div class="big">⛔</div><b>غير مسموح</b><p>هذه الصفحة للمسؤول فقط.</p></div>'; return null; }
+      return s;
+    }
+    const $ = (id) => document.getElementById(id);
+    function ask(title, text) {
+      return new Promise((resolve) => {
+        $('cTitle').textContent = title; $('cText').textContent = text; $('confirm').classList.add('open');
+        $('cYes').onclick = () => { $('confirm').classList.remove('open'); resolve(true); };
+        $('cNo').onclick = () => { $('confirm').classList.remove('open'); resolve(false); };
+      });
+    }
+    async function load() {
+      const { vehicles } = await App.api('/admin/vehicles');
+      $('rows').innerHTML = vehicles.map((v) => {
+        const before = v.auctionStatus === 'scheduled' || v.auctionStatus === 'none';
+        return `<tr><td><img class="mini" src="${App.esc(v.photos[0] || '')}" alt=""></td>
+          <td><b>${App.esc(v.name)}</b><div class="hint">${App.esc(v.model)} · ${v.year ?? ''}</div></td>
+          <td><span class="status ${v.published ? 'open' : 'draft'}">${v.published ? 'منشور' : 'مسودة'}</span></td>
+          <td><span class="status ${v.auctionStatus}">${App.statusLabel(v.auctionStatus)}</span></td>
+          <td>${App.money(v.minimumBid)}</td><td>${App.date(v.startTime)}</td><td>${App.date(v.endTime)}</td>
+          <td><div class="actions">
+            <a class="btn secondary small" href="/admin/vehicle?id=${v.id}">تعديل</a>
+            <a class="btn secondary small" href="/vehicle?id=${v.id}&preview=1">معاينة</a>
+            ${before ? (v.published ? `<button class="btn secondary small" data-act="hide" data-id="${v.id}">إخفاء</button>`
+                                    : `<button class="btn small" data-act="publish" data-id="${v.id}">نشر</button>`) : ''}
+            <a class="btn secondary small" href="/admin/bids?id=${v.id}">المزايدات</a>
+            <a class="btn secondary small" href="/admin/audit?vehicleId=${v.id}">السجل</a>
+          </div></td></tr>`;
+      }).join('') || '<tr><td colspan="8">لا توجد سيارات</td></tr>';
+    }
+    $('rows').onclick = async (e) => {
+      const b = e.target.closest('button[data-act]'); if (!b) return;
+      try {
+        await App.api(`/admin/vehicles/${b.dataset.id}/${b.dataset.act}`, { method: 'POST' });
+        App.msg($('message'), b.dataset.act === 'publish' ? 'تم نشر الإعلان' : 'تم إخفاء الإعلان', 'ok'); await load();
+      } catch (err) { App.msg($('message'), err.message); }
+    };
+    $('resetBtn').onclick = async () => {   // FR24.4 with a confirmation step
+      if (!(await ask('إعادة تحميل البيانات التجريبية؟', 'سيتم حذف كل السيارات والمزايدات والحسابات الحالية وتحميل 6 سيارات تجريبية من جديد. ستحتاج لتسجيل الدخول مرة أخرى.'))) return;
+      try { await App.api('/admin/reset-demo', { method: 'POST' }); App.setToken(null); location.href = '/admin/login'; }
+      catch (err) { App.msg($('message'), err.message); }
+    };
+    (async () => { if (await adminGuard()) load().catch((e) => App.msg($('message'), e.message)); })();
+  </script>
+</body>
+</html>

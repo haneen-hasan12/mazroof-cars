@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mazroof Cars | مزادات السيارات المتضررة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <section class="hero"><div class="container">
+    <h1>سيارات متضررة بمزاد الظرف المغلق</h1>
+    <p>قدّم مزايدة واحدة سرية قبل انتهاء الوقت. أعلى مزايدة صحيحة تفوز.</p>
+  </div></section>
+  <main class="container">
+    <form class="search-panel" id="searchForm">
+      <div class="search-row">
+        <input id="name" type="search" placeholder="ابحث باسم السيارة أو الموديل" aria-label="بحث">
+        <button class="btn" type="submit">بحث</button>
+      </div>
+      <div class="filters">
+        <select id="year" aria-label="سنة الصنع"><option value="">كل السنوات</option></select>
+        <select id="status" aria-label="حالة المزاد"><option value="">كل الحالات</option><option value="open">مفتوح</option><option value="scheduled">لم يبدأ</option><option value="ended">انتهى</option></select>
+        <select id="damageType" aria-label="نوع الضرر"><option value="">كل أنواع الضرر</option></select>
+        <select id="running" aria-label="حالة التشغيل"><option value="">تعمل / لا تعمل</option><option value="true">تعمل</option><option value="false">لا تعمل</option></select>
+      </div>
+      <div class="filters-actions">
+        <button class="btn secondary small" type="button" id="clear">مسح كل الفلاتر</button>
+      </div>
+    </form>
+    <div class="result-bar"><span id="count"></span></div>
+    <div id="message"></div>
+    <div class="cards" id="cards"></div>
+  </main>
+  <script src="/js/app.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let all = [];
+
+    function card(v) {
+      const end = v.status === 'ended' ? '' : (v.timeLeftMs > 0 ? new Date(App.now() + v.timeLeftMs).toISOString() : '');
+      const badge = `<span class="badge ${v.status}">${App.statusLabel(v.status)}</span>`;
+      return `<a class="card" href="/vehicle?id=${v.id}">
+        <div class="photo"><img src="${App.esc(v.photos[0] || '')}" alt="${App.esc(v.name)}" loading="lazy">${badge}</div>
+        <div class="body">
+          <h3>${App.esc(v.name)}</h3>
+          <div class="meta"><span>${App.num(v.year).replace(/٬/g, '')}</span><span>${App.num(v.mileage)} كم</span></div>
+          <div class="tags"><span class="tag damage">ضرر ${App.esc(v.damageType)}</span><span class="tag ${v.running ? 'run' : 'norun'}">${v.running ? 'تعمل' : 'لا تعمل'}</span></div>
+          <div class="foot">${v.status === 'scheduled' ? '<span>المزاد</span><span class="countdown">لم يبدأ بعد</span>'
+            : v.status === 'ended' || !end ? '<span>المزاد</span><span class="countdown ended">انتهى المزاد</span>'
+            : `<span>الوقت المتبقي</span><span class="countdown" data-end="${end}"></span>`}</div>
+        </div></a>`;
+    }
+
+    function render(list) {
+      $('count').textContent = `${list.length.toLocaleString('ar-EG')} سيارة`;
+      $('cards').innerHTML = list.map(card).join('');
+      $('message').innerHTML = list.length ? '' : '<div class="empty"><div class="big">🔍</div><b>لا توجد سيارات مطابقة</b><p>جرّب كلمة بحث أخرى أو امسح الفلاتر.</p></div>';
+    }
+
+    async function search() {
+      const q = new URLSearchParams();
+      for (const k of ['name', 'year', 'status', 'damageType', 'running']) if ($(k).value) q.set(k, $(k).value);
+      try { render((await App.api(`/vehicles/search?${q}`)).vehicles); } catch (e) { App.msg($('message'), e.message); }
+    }
+
+    (async () => {
+      await App.header(); App.footer(); await App.syncClock();
+      try {
+        all = (await App.api('/vehicles')).vehicles;
+        [...new Set(all.map((v) => v.year))].sort((a, b) => b - a).forEach((y) => $('year').add(new Option(y, y)));
+        [...new Set(all.map((v) => v.damageType))].forEach((d) => $('damageType').add(new Option(d, d)));
+        render(all);
+      } catch (e) { App.msg($('message'), e.message); }
+      App.startCountdowns((el) => { const f = el.closest('.card'); if (f) { const b = f.querySelector('.badge'); b.className = 'badge ended'; b.textContent = 'انتهى'; } });
+    })();
+    $('searchForm').onsubmit = (e) => { e.preventDefault(); search(); };
+    ['year', 'status', 'damageType', 'running'].forEach((k) => ($(k).onchange = search));
+    $('clear').onclick = () => { ['name', 'year', 'status', 'damageType', 'running'].forEach((k) => ($(k).value = '')); render(all); };
+  </script>
+</body>
+</html>

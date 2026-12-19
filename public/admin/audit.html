@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سجل الأحداث | Mazroof Cars</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="admin-bar"><div class="container"><a href="/admin/" class="">الإعلانات</a><a href="/admin/vehicle" class="">إضافة سيارة</a><a href="/admin/audit" class="active">سجل الأحداث</a></div></nav>
+  <main class="container page">
+    <div class="page-head"><h1>سجل الأحداث</h1>
+      <select id="vehicle" style="max-width:280px" aria-label="تصفية حسب السيارة"><option value="">كل السيارات</option></select></div>
+    <div id="message"></div>
+    <div class="table-wrap"><table><thead><tr><th>الوقت</th><th>السيارة</th><th>الحدث</th><th>التفاصيل</th><th>بواسطة</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </main>
+  <script src="/js/app.js"></script>
+  <script>
+    // every admin page checks the role (FR7.2)
+    async function adminGuard() {
+      const s = await App.header({ admin: true }); App.footer();
+      document.querySelector('.site-header').after(document.querySelector('.admin-bar'));
+      if (!s.signedIn) { location.href = '/admin/login'; return null; }
+      if (s.user.role !== 'admin') { document.querySelector('.admin-bar').remove(); document.querySelector('main').innerHTML = '<div class="empty"><div class="big">⛔</div><b>غير مسموح</b><p>هذه الصفحة للمسؤول فقط.</p></div>'; return null; }
+      return s;
+    }
+    const $ = (id) => document.getElementById(id);
+    const EVENTS = { bid_submitted: 'تقديم مزايدة', bid_rejected: 'مزايدة مرفوضة', auction_closed: 'إغلاق المزاد', winner_selected: 'تحديد الفائز',
+      bids_opened: 'فتح المزايدات', listing_published: 'نشر إعلان', listing_hidden: 'إخفاء إعلان', vehicle_added: 'إضافة سيارة',
+      vehicle_edited: 'تعديل سيارة', vehicle_deleted: 'حذف سيارة', demo_reset: 'بيانات تجريبية' };
+    async function load() {
+      const q = $('vehicle').value ? `?vehicleId=${$('vehicle').value}` : '';
+      const { events } = await App.api(`/admin/audit${q}`);
+      $('rows').innerHTML = events.map((e) => `<tr><td>${App.date(e.createdAt)}</td><td>${App.esc(e.vehicleName || '—')}</td>
+        <td><span class="status">${EVENTS[e.event] || e.event}</span></td><td>${App.esc(e.detail)}</td><td>${App.esc(e.actor)}</td></tr>`).join('')
+        || '<tr><td colspan="5">لا توجد أحداث</td></tr>';
+    }
+    (async () => {
+      if (!(await adminGuard())) return;
+      const { vehicles } = await App.api('/admin/vehicles');
+      vehicles.forEach((v) => $('vehicle').add(new Option(v.name, v.id)));
+      $('vehicle').value = App.param('vehicleId') || '';
+      $('vehicle').onchange = () => load().catch((e) => App.msg($('message'), e.message));
+      load().catch((e) => App.msg($('message'), e.message));
+    })();
+  </script>
+</body>
+</html>

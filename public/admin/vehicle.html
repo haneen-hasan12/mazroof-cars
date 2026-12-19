@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>بيانات السيارة | Mazroof Cars</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="admin-bar"><div class="container"><a href="/admin/" class="">الإعلانات</a><a href="/admin/vehicle" class="active">إضافة سيارة</a><a href="/admin/audit" class="">سجل الأحداث</a></div></nav>
+  <main class="container page">
+    <div class="page-head"><h1 id="title">إضافة سيارة</h1><a class="back" href="/admin/">→ الإعلانات</a></div>
+    <div id="message"></div>
+    <form class="panel" id="form">
+      <h2>بيانات السيارة</h2>
+      <div class="form-grid">
+        <div class="field"><label for="name">اسم السيارة *</label><input id="name" required></div>
+        <div class="field"><label for="model">الموديل *</label><input id="model"></div>
+        <div class="field"><label for="year">سنة الصنع *</label><input id="year" type="number" min="1980" max="2030"></div>
+        <div class="field"><label for="mileage">عدد الكيلومترات *</label><input id="mileage" type="number" min="0"></div>
+        <div class="field"><label for="damageType">نوع الضرر *</label>
+          <select id="damageType"><option value="">اختر</option><option>أمامي</option><option>خلفي</option><option>جانبي</option><option>غرق</option><option>حريق</option><option>ميكانيكي</option></select></div>
+        <div class="field"><label for="running">حالة التشغيل *</label><select id="running"><option value="true">تعمل</option><option value="false">لا تعمل</option></select></div>
+      </div>
+      <div class="field"><label for="description">وصف الضرر</label><textarea id="description"></textarea></div>
+      <div class="field"><label for="photos">روابط الصور (رابط في كل سطر، 3 صور على الأقل) *</label>
+        <textarea id="photos" class="ltr" placeholder="https://..."></textarea>
+        <div class="hint">صور تجريبية جاهزة: /img/cars/v1-1.svg حتى /img/cars/v6-3.svg</div></div>
+      <h2 style="margin-top:8px">المزاد</h2>
+      <div class="form-grid">
+        <div class="field"><label for="startTime">وقت البداية *</label><input id="startTime" type="datetime-local"></div>
+        <div class="field"><label for="endTime">وقت النهاية *</label><input id="endTime" type="datetime-local"></div>
+        <div class="field"><label for="minimumBid">أقل مزايدة (جنيه) *</label><input id="minimumBid" type="number" min="1"></div>
+      </div>
+      <p class="hint">التواريخ بتوقيتك المحلي وتُحفظ على الخادم بتوقيت UTC. السيارة تُحفظ كمسودة، وتنشرها من صفحة الإعلانات.</p>
+      <div class="actions"><button class="btn" type="submit">حفظ</button><button class="btn danger" type="button" id="del" hidden>حذف السيارة</button></div>
+    </form>
+  </main>
+  <script src="/js/app.js"></script>
+  <script>
+    // every admin page checks the role (FR7.2)
+    async function adminGuard() {
+      const s = await App.header({ admin: true }); App.footer();
+      document.querySelector('.site-header').after(document.querySelector('.admin-bar'));
+      if (!s.signedIn) { location.href = '/admin/login'; return null; }
+      if (s.user.role !== 'admin') { document.querySelector('.admin-bar').remove(); document.querySelector('main').innerHTML = '<div class="empty"><div class="big">⛔</div><b>غير مسموح</b><p>هذه الصفحة للمسؤول فقط.</p></div>'; return null; }
+      return s;
+    }
+    const $ = (id) => document.getElementById(id);
+    const id = App.param('id');
+    const toLocal = (iso) => { if (!iso) return ''; const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+    (async () => {
+      if (!(await adminGuard())) return;
+      if (!id) {
+        const s = new Date(Date.now() + 5 * 60000), e = new Date(Date.now() + 3 * 86400000);
+        $('startTime').value = toLocal(s); $('endTime').value = toLocal(e); return;
+      }
+      $('title').textContent = 'تعديل سيارة'; $('del').hidden = false;
+      document.querySelector('.admin-bar a.active').classList.remove('active');
+      try {
+        const { vehicle: v, auction: a } = await App.api(`/admin/vehicles/${id}`);
+        for (const k of ['name', 'model', 'year', 'mileage', 'damageType', 'description']) $(k).value = v[k] ?? '';
+        $('running').value = String(v.running); $('photos').value = v.photos.join('\n');
+        if (a) { $('startTime').value = toLocal(a.startTime); $('endTime').value = toLocal(a.endTime); $('minimumBid').value = a.minimumBid;
+          if (a.status !== 'scheduled') { ['startTime', 'endTime', 'minimumBid'].forEach((k) => ($(k).disabled = true));
+            App.msg($('message'), 'المزاد بدأ أو انتهى: لا يمكن تغيير مواعيده أو أقل مزايدة.', 'info'); } }
+      } catch (e) { App.msg($('message'), e.message); }
+    })();
+    $('form').onsubmit = async (e) => {
+      e.preventDefault();
+      const body = { name: $('name').value.trim(), model: $('model').value.trim(), year: $('year').value, mileage: $('mileage').value,
+        damageType: $('damageType').value, running: $('running').value === 'true', description: $('description').value.trim(),
+        photos: $('photos').value.split('\n').map((s) => s.trim()).filter(Boolean),
+        startTime: $('startTime').value ? new Date($('startTime').value).toISOString() : null,
+        endTime: $('endTime').value ? new Date($('endTime').value).toISOString() : null, minimumBid: Number($('minimumBid').value) };
+      try {
+        const r = await App.api(id ? `/admin/vehicles/${id}` : '/admin/vehicles', { method: id ? 'PUT' : 'POST', body });
+        App.msg($('message'), 'تم الحفظ بنجاح', 'ok');
+        if (!id) setTimeout(() => (location.href = `/admin/vehicle?id=${r.vehicle.id}`), 700);
+      } catch (err) { App.msg($('message'), err.message); window.scrollTo(0, 0); }
+    };
+    $('del').onclick = async () => {
+      if (!confirm('حذف هذه السيارة نهائياً؟')) return;
+      try { await App.api(`/admin/vehicles/${id}`, { method: 'DELETE' }); location.href = '/admin/'; }
+      catch (err) { App.msg($('message'), err.message); window.scrollTo(0, 0); }
+    };
+  </script>
+</body>
+</html>
