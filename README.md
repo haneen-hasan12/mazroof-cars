@@ -36,7 +36,14 @@ Demo data (6 cars): 3 open auctions (one closes 15 minutes after the data is loa
 (bidder `01000000001` **wins** Nissan Sunny and **loses** Chevrolet Optra on a tie) and 1 draft to publish.
 The admin can reload it at any time with **"إعادة تحميل البيانات التجريبية"** in the dashboard.
 
-## How to run it on your computer
+## Quick start on your computer (no database setup)
+
+1. Install **Node.js 18 or newer** and download the project.
+2. **Windows:** double-click `start-website.bat`. **Mac / Linux:** `npm install`, then `npm run local`.
+   The first run downloads a small PostgreSQL; then the website opens by itself with fresh demo data.
+3. To watch the database change live, double-click `show-database.bat` (or `npm run show-db`) while the website is running.
+
+## How to run it with your own PostgreSQL
 
 1. Install **Node.js 18 or newer** and get a PostgreSQL database
    (free and fastest: create a project on [neon.tech](https://neon.tech) and copy its connection string,
