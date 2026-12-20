@@ -15,7 +15,7 @@ CSE251 Software Engineering — team project (bonus: full implementation).
 | Member 5 | Ziad Khaled | S5 Auction Outcome | Auction result, My bids, Audit log |
 | Member 6 | Yousef Galal | S6 Admin Dashboard | Listings, add / edit vehicle, publish / hide, demo reset |
 
-**Live website:** [mazroof-cars.vercel.app](https://mazroof-cars.vercel.app) · **UI prototype (clickable):** [open the prototype](https://haneen-hasan12.github.io/mazroof-cars/prototype/) ([source](docs/prototype/index.html)) · **Demo video:** _add the link here_
+**Live website:** [mazroof-cars.vercel.app](https://mazroof-cars.vercel.app) · **UI prototype (clickable):** [open the prototype](https://haneen-hasan12.github.io/mazroof-cars/prototype/) ([source](docs/prototype/index.html)) · **Demo video:** [watch the demo](https://haneen-hasan12.github.io/mazroof-cars/video/Mazroof-Cars-Demo.mp4)
 
 ## Technologies
 
